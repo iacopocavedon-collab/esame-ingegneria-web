@@ -1,6 +1,7 @@
 import express from 'express';
 import dispencersRouter from './routes/dispencers-router.js'
 import enclosuresRouter from './routes/enclosures-router.js'
+import eventsRouter from './routes/events-router.js'
 
 const app = express();
 const port = 3000;
@@ -8,6 +9,7 @@ app.use(express.static('public'));
 
 app.use(enclosuresRouter);
 app.use(dispencersRouter);
+app.use(eventsRouter);
 
 
 
