@@ -1,5 +1,5 @@
 <script lang="ts">
-  import AsideNav from '@/components/AsideNav.vue';
+  import AsideNav from '../components/AsideNav.vue';
   import { type Enclosures } from '../types';
   import axios from 'axios';
   import { defineComponent } from "vue"
@@ -28,7 +28,7 @@
       <RouterLink
         v-for="enclosure in enclosures"
         :key="enclosure.codice"
-        :to="'/enclosure/' + enclosure.codice"
+        :to="'/enclosures/' + enclosure.codice"
         class="box"
         :class="enclosure.nome.toLowerCase()"
       >

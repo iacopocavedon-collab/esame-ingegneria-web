@@ -4,11 +4,14 @@ export interface Enclosures{
     dimensione: number
 }
 
-export interface SingleEnclosures{
-    codiceAnimale: number
-    nomeAnimale: string
-    specie: string
+export interface EnclosureAnimal {
+    codice: number
+    nome_animale: string 
+    specie: string 
     peso: number
-    nomepasto: number
+}
+
+export interface EnclosureMeal {
+    nome_pasto: string
     orario: string
 }
