@@ -1,35 +1,40 @@
 <script lang="ts">
-    import { type Enclosures } from '../types';
-    import axios from 'axios';
-    import { defineComponent } from "vue"
+  import AsideNav from '@/components/AsideNav.vue';
+  import { type Enclosures } from '../types';
+  import axios from 'axios';
+  import { defineComponent } from "vue"
 
-    export default defineComponent({
-        data() {
-            return {
-                enclosures: [] as Enclosures[]
-            }
-        }, methods: {
-            getEnclosures() {
-                axios.get("/api/enclosures")
-                .then(response => this.enclosures = response.data)
-            }
-        }, mounted() {
-            this.getEnclosures()
-        }
-    })
+  export default defineComponent({
+      data() {
+          return {
+              enclosures: [] as Enclosures[]
+          }
+      }, methods: {
+          getEnclosures() {
+              axios.get("/api/enclosures")
+              .then(response => this.enclosures = response.data)
+          }
+      }, mounted() {
+          this.getEnclosures()
+      }
+  })
 </script>
 
 <template>
-  <div class="treemap">
-    <RouterLink
-      v-for="enclosure in enclosures"
-      :key="enclosure.codice"
-      :to="'/enclosure/' + enclosure.codice"
-      class="box"
-      :class="enclosure.nome.toLowerCase()"
-    >
-      <div>{{ enclosure.nome }}</div>
-    </RouterLink>
+  <div class="layout">
+    <AsideNav />
+    <router-view />
+    <div class="treemap">
+      <RouterLink
+        v-for="enclosure in enclosures"
+        :key="enclosure.codice"
+        :to="'/enclosure/' + enclosure.codice"
+        class="box"
+        :class="enclosure.nome.toLowerCase()"
+      >
+        <div>{{ enclosure.nome }}</div>
+      </RouterLink>
+    </div>
   </div>
 </template>
 
