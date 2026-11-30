@@ -1,11 +1,20 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { RouterLink } from 'vue-router';
+
+</script>
 
 <template>
-  <h1>You did it!</h1>
+  <h1>Benvenuto in UniSafari</h1>
   <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
+    spiegazione progetto
   </p>
+  <RouterLink :to="'/login'">
+    <button type="button">ACCEDI</button>
+  </RouterLink>
+  
+  <footer>
+    <p>Esame Ingegneria dei Sistemi Web - Catellani Pietro - Iacopo Cavedon - 2026/2027</p>
+  </footer>
 </template>
 
 <style scoped></style>
