@@ -1,7 +1,7 @@
-// import express from 'express';
+// import {Router} from 'express';
 // import * as userController from '../controllers/users-controller.js'
 
-// const router = express.Router();
+// const router: Router = Router();
 // router.get('/api/user', userController.UserProfile);
 
 

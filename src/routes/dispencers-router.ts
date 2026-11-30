@@ -1,7 +1,8 @@
-import express from 'express';
+import {Router} from 'express';
 import * as dispencersController from '../controllers/dispencer-controller.js'
 
-const router = express.Router();
+const router: Router = Router();
+
 router.get('/api/dispencers',dispencersController.AllDispencers);
 router.get('/api/dispencers/:n',dispencersController.OneDispencer);
 

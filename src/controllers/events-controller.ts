@@ -1,6 +1,7 @@
 import { connection } from "../utils/db.js";
+import { type Request, type Response } from "express";
 
-export const AllEvents = async(req, res) => {
+export const AllEvents = async(_req: Request,res: Response) => {
     try{
         const [calendar] = await connection.execute(`SELECT e.codice, e.titolo, e.data_ora, e.tipo,e.note, r.nome AS nome_recinto, 
             d.nome AS nome_distributore FROM eventi e LEFT JOIN recinti r ON e.recinto_codice = r.codice LEFT JOIN distributori d 
