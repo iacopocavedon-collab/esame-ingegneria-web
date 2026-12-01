@@ -1,10 +1,9 @@
-// import {Router} from 'express';
-// import * as userController from '../controllers/users-controller.js'
+import {Router} from 'express';
+import * as userController from '../controllers/users-controller.js'
 
-// const router: Router = Router();
-// router.get('/api/user', userController.UserProfile);
+const router: Router = Router();
+router.get('/api/user', userController.UserProfile);
 
 
-// export default router;
+export default router;
 
-// da definire 

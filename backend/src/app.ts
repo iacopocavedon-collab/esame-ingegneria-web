@@ -1,17 +1,25 @@
 import express, {type Express, type Request, type Response} from 'express';
+import cookieParser from 'cookie-parser';
+import authRouter from './routes/auth-router.ts'
 import dispencersRouter from './routes/dispencers-router.ts'
 import enclosuresRouter from './routes/enclosures-router.ts'
 import eventsRouter from './routes/events-router.ts'
-// import userRouter from './routes/user-ruoter.js'
+import userRouter from './routes/user-ruoter.js'
 
 const app: Express = express();
 const port: number = 3000;
+
+app.use(express.json());
+app.use(cookieParser());
 app.use(express.static('public'));
 
+app.use(authRouter);
+app.use(userRouter);
 app.use(enclosuresRouter);
 app.use(dispencersRouter);
 app.use(eventsRouter);
-// app.use(userRouter);
+
+
 
 
 
