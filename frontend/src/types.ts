@@ -42,3 +42,22 @@ export interface DispencerSensor{
     unita_misura: string
     stato: string
 }
+
+export interface CalendarEvent{
+    codice: number
+    titolo: string
+    data_ora: string
+    tipo: string
+    note: string | null
+    nome_recinto: string | null
+    nome_distributore: string | null 
+    //null per via del left join, un evento può rigurdare un recinto e non un distributore e così via
+}
+
+export interface CalendarCell{
+    dateStr: string
+    dayNumber: number
+    isCurrentMonth: boolean //per visualizzare in chiaro o più scuro i giorni del mese
+    isToday: boolean //per visualizzare meglio la cella corrispondete a oggi
+    events: CalendarEvent[] //lista degli eventi che cadono in quel giorno --> può essere vuota
+}
