@@ -24,9 +24,8 @@ const { email, password } = req.body;
     return;
     }
 try{
-    const [rows] = await connection.execute<UtenteRow[]>(
-        "SELECT email, username, password, ruolo FROM utente WHERE email = ?",
-        [email]
+    const [rows] = await connection.execute<UtenteRow[]>(`
+        SELECT email, username, password, ruolo FROM utente WHERE email = ?`, [email]
         );
     const userRow = rows[0];
 
