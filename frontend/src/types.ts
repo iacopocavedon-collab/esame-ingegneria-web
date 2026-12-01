@@ -15,3 +15,30 @@ export interface EnclosureMeal {
     nome_pasto: string
     orario: string
 }
+
+export interface Dispencers{
+    codice: number
+    nome_distributore: string
+    percentuale: number
+    nome_recinto: string
+}
+
+export interface SingleDispencer{
+    codice: number
+    nome_distributore: string
+    percentuale: number
+    capacita: number
+    alimento: string
+    ultima_manutenzione: string
+    tecnico_nome: string
+    tecnico_cognome: string
+}
+
+export interface DispencerSensor{
+    nome: string
+    tipo: string
+    sigla: string
+    valore: number
+    unita_misura: string
+    stato: string
+}

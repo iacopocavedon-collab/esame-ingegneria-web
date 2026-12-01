@@ -57,7 +57,7 @@
         <tr>
           <th>Orario</th>
           <td v-for="meal in mealsProgram">
-            {{ meal.orario }}
+            <input type="time" id="orario" :value="meal.orario" />
           </td>
         </tr>
       </tbody>
