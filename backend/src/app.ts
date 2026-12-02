@@ -4,7 +4,7 @@ import authRouter from './routes/auth-router.ts'
 import dispencersRouter from './routes/dispencers-router.ts'
 import enclosuresRouter from './routes/enclosures-router.ts'
 import eventsRouter from './routes/events-router.ts'
-import userRouter from './routes/user-ruoter.js'
+import userRouter from './routes/user-router.js'
 
 const app: Express = express();
 const port: number = 3000;
