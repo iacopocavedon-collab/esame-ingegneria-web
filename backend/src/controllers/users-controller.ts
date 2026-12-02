@@ -6,6 +6,7 @@ import bcrypt from "bcrypt";
 
 
 
+
 interface UtenteInfoRow extends RowDataPacket{
     email : string; 
     username : string; 
@@ -25,8 +26,15 @@ interface UtentePasswordRow extends RowDataPacket{
     
 }
 
+interface UtenteNotificationRow extends RowDataPacket{
+    notif_recinti_email : number;
+    notif_recinti_sms : number;
+    notif_distributori_email : number;
+    notif_distributori_sms : number;
+}
 
-export const getMyInfo = async(req: Request, res: Response) => {
+
+export const getMyInfo = async(req: Request, res: Response) => { // trova le info utente
     try{
         const currentUser = getUser(req, res);
         if (!currentUser) { 
@@ -52,7 +60,7 @@ export const getMyInfo = async(req: Request, res: Response) => {
     }
 };
 
-export const updateMyInfo = async(req: Request, res: Response) =>{
+export const updateMyInfo = async(req: Request, res: Response) =>{ // aggiorna info utente 
     try{
         const currentUser = getUser(req, res);
         if (!currentUser) { 
@@ -81,7 +89,7 @@ export const updateMyInfo = async(req: Request, res: Response) =>{
 
 }
 
-export const getMySecurity = async(req: Request, res: Response)=>{
+export const getMySecurity = async(req: Request, res: Response)=>{ // trova info sicurezza utente 
     try{
         const currentUser = getUser(req, res);//solito controllo user
         if(!currentUser){
@@ -106,7 +114,7 @@ export const getMySecurity = async(req: Request, res: Response)=>{
 
 
 
-export const updateMySecurity = async(req: Request, res: Response)=>{
+export const updateMySecurity = async(req: Request, res: Response)=>{ // aggiorna info sicurezza utente 
     
     
     try{
@@ -148,3 +156,58 @@ export const updateMySecurity = async(req: Request, res: Response)=>{
         res.status(500).json({error: "Errore nell'aggiornamento della sicurezza"});
 }
 }
+
+export const getNotifications = async(req: Request, res: Response)=>{ // trova info notifiche utente 
+    
+    
+    try{
+        const currentUser = getUser(req, res);//solito controllo user
+        if(!currentUser){
+            res.status(401).json({error: "Autenticazione richiesta"});
+            return;
+        }
+        const  [rows] = await connection.execute <UtenteNotificationRow[]>(`SELECT notif_recinti_email, notif_recinti_sms, notif_distributori_email, 
+            notif_distributori_sms FROM utente WHERE email = ? `, [currentUser.email]);
+        const userRow = rows [0];
+        if(!userRow){
+            res.status(404).json({error: "utente non trovato"});
+        }else{
+            res.status(200).json({notif_recinti_email:Boolean(userRow.notif_recinti_email), notif_recinti_sms : Boolean(userRow.notif_recinti_sms), notif_distributori_email: Boolean(userRow.notif_distributori_email), notif_distributori_sms: Boolean(userRow.notif_distributori_sms)});
+        }
+            
+    }catch(error){
+        console.error(error, "DB")
+            res.status(500).json({error : "errore nel recupero dei dati"})
+    }
+}
+
+export const updateNotifications = async(req: Request, res: Response)=>{ // aggiorna info notifiche utente 
+    
+    try{
+        const currentUser = getUser(req, res);//solito controllo user
+        if(!currentUser){
+            res.status(401).json({error: "Autenticazione richiesta"});
+            return;
+        }
+        const {notif_distributori_email, notif_distributori_sms, notif_recinti_email, notif_recinti_sms} = req.body;
+
+        if(typeof notif_distributori_email === "boolean" && typeof notif_distributori_sms  === "boolean"&& typeof notif_recinti_email  === "boolean"&& typeof notif_recinti_sms  === "boolean"){
+            const [result] = await connection.execute <ResultSetHeader>(`UPDATE utente SET notif_recinti_email = ?, notif_recinti_sms = ?, notif_distributori_email = ?,
+                 notif_distributori_sms = ? WHERE email = ?`, [notif_recinti_email, notif_recinti_sms, notif_distributori_email, notif_distributori_sms,currentUser.email]);
+                 if(result.affectedRows === 0){ 
+                    res.status(404).json({error : "errore"});
+                }else{
+                    res.status(200).json({message : "OK"});
+                }
+        }else{
+            res.status(400).json({error: "richiesta non valida"});
+            return;
+        }
+
+    }catch(error){
+        console.error(error, "DB")
+            res.status(500).json({error : "errore nel recupero dei dati"})
+    }
+}
+
+
