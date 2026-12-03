@@ -1,6 +1,6 @@
 <script lang="ts">
     import axios from 'axios';
-    import { type CalendarEvent, type CalendarCell } from '../types';
+    import { type CalendarEvent, type CalendarCell, type Enclosures, type Dispencers } from '../types';
     import { defineComponent } from "vue"
 
     const WEEK_DAYS = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
@@ -24,7 +24,19 @@
                 selectedDateKey: toDateKey(now), // data cliccata dull'utente
                 events: [] as CalendarEvent[],
                 loading: false, // per caricamento
-                error: '' as string // in caso di errore
+                error: '' as string, // in caso di errore
+
+                showForm: false, // verifica che il form sia attivo oppure disattivato
+                enclosures: [] as Enclosures[],
+                dispencers: [] as Dispencers[],
+                newEvent: {
+                    titolo: '',
+                    data_ora: '',
+                    tipo: '',
+                    recinto_codice: null as number | null,
+                    distributore_codice: null as number | null,
+                    nota_aggiuntiva: '',
+                }
             };
         },
         computed: {
@@ -133,10 +145,57 @@
                     return ''
 
                 return d.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})
+            },
+            async fetchFormOptions(){
+                try{
+                    const [encRes, dispRes] = await Promise.all([ // promise all lancia le richieste HTTP in parallelo 
+                        axios.get('/api/enclosures'), // encRes prende la parte di questa richiesta
+                        axios.get('/api/dispencers') // dispRes prende la parte di questa richiesta
+                    ]);
+                    this.enclosures = encRes.data ?? []
+                    this.dispencers = dispRes.data ?? []
+                } catch {
+                    // gestione errore
+                }
+            },
+            toggleForm() {
+                this.showForm = !this.showForm
+                if(this.showForm) {
+                    this.newEvent.data_ora = `${this.selectedDateKey}T09:00`
+                }
+            },
+            async submitEvent() {
+                const payload = {
+                    titolo: this.newEvent.titolo,
+                    data_ora: this.newEvent.data_ora.replace('T', ' ') + ':00',
+                    tipo: this.newEvent.tipo,
+                    recinto_codice: this.newEvent.recinto_codice,
+                    distributore_codice: this.newEvent.distributore_codice,
+                    nota_aggiuntiva: this.newEvent.nota_aggiuntiva.trim() || null // stringa vuota --> null
+                }
+
+                try{
+                    //await axios.post('/api/events', payload)
+                    //await this.fecthEvents()
+                    console.log('Payload pronto per CreateEvent: ', payload)
+
+                    this.showForm = false
+                    this.newEvent = {
+                        titolo: '',
+                        data_ora: '',
+                        tipo: '',
+                        recinto_codice: null,
+                        distributore_codice: null,
+                        nota_aggiuntiva: ''
+                    } 
+                } catch {
+                    this.error = "Errore nella crezione dell'evento"
+                }
             }
         },
         mounted() {
             this.fetchEvents();
+            this.fetchFormOptions();
         }
         
     })
@@ -186,7 +245,62 @@
         </div>
 
         <section class="day-details">
-            <h3>Eventi di {{ selectedDayFormatted }}</h3>
+            <div class="details-header">
+                <h3>Eventi di {{ selectedDayFormatted }}</h3>
+                <button
+                    type="button"
+                    class="add-btn"
+                    @click="toggleForm"
+                    :aria-label="showForm ? 'Chiudi form' : 'Aggiungi evento'"
+                >
+                    {{ showForm ? 'x' : '+' }}
+                </button>
+            </div>
+            
+            <form v-if="showForm" class="event-form" @submit.prevent="submitEvent">
+                <label>
+                    Titolo
+                    <input type="text" v-model="newEvent.titolo" required />
+                </label>
+
+                <label>
+                    Data e Ora
+                    <input type="datetime-local" v-model="newEvent.data_ora" required />
+                </label>
+
+                <label>
+                    Tipo
+                    <select v-model="newEvent.tipo" required>
+                        <option disabled value="">Seleziona un tipo</option>
+                        <option value="Pasto">Pasto</option>
+                        <option value="Visita">Visita</option>
+                        <option value="Manutenzione">Manutenzione</option>
+                    </select>
+                </label>
+
+                <label>
+                    Recinto
+                    <select v-model="newEvent.recinto_codice">
+                        <option :value="null">Nessuno</option>
+                        <option v-for="r in enclosures" :key="r.codice" :value="r.codice">{{ r.nome }}</option>
+                    </select>
+                </label>
+
+                <label>
+                    Distributore
+                    <select v-model="newEvent.distributore_codice">
+                        <option :value="null">Nessuno</option>
+                        <option v-for="d in dispencers" :key="d.codice" :value="d.codice">{{ d.nome_distributore }}</option>
+                    </select>
+                </label>
+
+                <label>
+                    Note Aggiuntive
+                    <textarea v-model="newEvent.nota_aggiuntiva" rows="2"></textarea>
+                </label>
+
+                <button type="submit" class="submit-btn">Salva</button>
+            </form>
 
             <ul v-if="selectedDayEvents.length">
                 <li v-for="ev in selectedDayEvents" :key="ev.codice" class="detail-item">
@@ -419,5 +533,83 @@
     margin: 0;
     font-size: 0.88rem;
     color: #777;
+}
+
+.details-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.details-header h3 {
+    margin: 0;
+}
+
+.add-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #8a9a5b;
+    background: #f6f4dd;
+    color: #24291e;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-btn:hover {
+    background: #ebe7c0;
+}
+
+.event-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 14px;
+    background: #fcf8df;
+    border: 1px solid #e6e0be;
+    border-radius: 10px;
+}
+
+.event-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #24291e;
+}
+
+.event-form input,
+.event-form select,
+.event-form textarea {
+    padding: 6px 8px;
+    border: 1px solid #aeb88f;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    background: #ffffff;
+}
+
+.submit-btn {
+    margin-top: 4px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #8a9a5b;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: #738249;
 }
 </style>
