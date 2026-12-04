@@ -227,6 +227,64 @@ describe('UniSafari Backend API', () => {
     });
   });
 
+
+  describe('Sensori IoT (POST /api/sensors/readings)', () => {
+    const IOT_KEY = process.env.IOT_API_KEY || 'unisafari-iot-key';
+    const TARGET_SIGLA = 'US-01';
+    const ORIGINAL_VALUE = 12;
+
+    it('blocca con 401 una chiamata senza x-api-key valida', async () => {
+      const res = await request(BASE_URL)
+        .post('/api/sensors/readings')
+        .set('x-api-key', 'chiave-sbagliata')
+        .send({ sigla: TARGET_SIGLA, valore: 50 });
+      expect(res.status).toBe(401);
+    });
+
+    it('rifiuta con 400 un payload senza valore numerico', async () => {
+      const res = await request(BASE_URL)
+        .post('/api/sensors/readings')
+        .set('x-api-key', IOT_KEY)
+        .send({ sigla: TARGET_SIGLA, valore: 'non-un-numero' });
+      expect(res.status).toBe(400);
+    });
+
+    it('restituisce 404 per una sigla sensore inesistente', async () => {
+      const res = await request(BASE_URL)
+        .post('/api/sensors/readings')
+        .set('x-api-key', IOT_KEY)
+        .send({ sigla: 'SENSORE-INESISTENTE-999', valore: 40 });
+      expect(res.status).toBe(404);
+    });
+
+    it('registra una lettura entro soglia impostando stato attivo', async () => {
+      const res = await request(BASE_URL)
+        .post('/api/sensors/readings')
+        .set('x-api-key', IOT_KEY)
+        .send({ sigla: TARGET_SIGLA, valore: 50 });
+      expect(res.status).toBe(200);
+      expect(res.body.stato).toBe('attivo');
+    });
+
+    it('fa scattare stato allarme sotto soglia_min e ripristina il valore originale', async () => {
+      const alarmRes = await request(BASE_URL)
+        .post('/api/sensors/readings')
+        .set('x-api-key', IOT_KEY)
+        .send({ sigla: TARGET_SIGLA, valore: 15 });
+      expect(alarmRes.status).toBe(200);
+      expect(alarmRes.body.stato).toBe('allarme');
+
+      // Ripristina 12% sul DB (riallinea sia sensori che distributori)
+      const restoreRes = await request(BASE_URL)
+        .post('/api/sensors/readings')
+        .set('x-api-key', IOT_KEY)
+        .send({ sigla: TARGET_SIGLA, valore: ORIGINAL_VALUE });
+      expect(restoreRes.status).toBe(200);
+    });
+  });
+
+
+
   describe('Logout', () => {
     it('effettua il logout e invalida l\'accesso alle rotte protette', async () => {
       const res = await agent.post('/api/auth/logout');
