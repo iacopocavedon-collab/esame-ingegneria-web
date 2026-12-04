@@ -61,3 +61,11 @@ export interface CalendarCell{
     isToday: boolean //per visualizzare meglio la cella corrispondete a oggi
     events: CalendarEvent[] //lista degli eventi che cadono in quel giorno --> può essere vuota
 }
+
+export type UserRole = 'guardiano' | 'amministratore' | 'tecnico';
+
+export interface AuthUser{
+    email: string
+    username: string
+    ruolo: UserRole
+}

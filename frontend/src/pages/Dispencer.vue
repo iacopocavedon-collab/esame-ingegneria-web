@@ -1,5 +1,5 @@
 <script lang="ts">
-    import axios from 'axios';
+    import { getDispencerById as fetchDispencerById } from "@/services/dispencers";
     import { defineComponent } from "vue"
     import { type SingleDispencer, type DispencerSensor } from '../types';
 
@@ -19,12 +19,10 @@
             }
         },
         methods: {
-            getDispencer() {
-                axios.get("/api/dispencers/" + this.$route.params.idDispencer)
-                .then(response => {
-                    this.dispencer = response.data.dispencerValue[0] ?? null;
-                    this.sensors = response.data.sensorsValue ?? [];
-                })
+            async getDispencer() {
+                const data = await fetchDispencerById(String(this.$route.params.idDispencer))
+                this.dispencer = data.dispencerValue[0] ?? null
+                this.sensors = data.sensorsValue ?? []
             },
             getDispencerImage(nome?: string): string {
                 if (!nome) return '';

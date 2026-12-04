@@ -1,6 +1,6 @@
 <script lang="ts">
     import { type Dispencers } from '../types';
-    import axios from 'axios';
+    import { getDispencers as fetchDispencers } from '@/services/dispencers';
     import { defineComponent } from "vue"
 
     // Mappa esplicita necessaria perché nome_recinto è completo (es. "Savana degli Elefanti")
@@ -18,14 +18,11 @@
             return {
                 dispencers: [] as Dispencers[]
             }
-        }, methods: {
-            getDispencers() {
-                axios.get("/api/dispencers")
-                .then(response => {
-                    this.dispencers = response.data.filter(
-                        (d: Dispencers) => d.nome_distributore.toLowerCase().includes('cibo')
-                    )
-                })
+        }, 
+        methods: {
+            async getDispencers() {
+                const data = await fetchDispencers()
+                this.dispencers = data.filter( (d) => d.nome_distributore.toLowerCase().includes('cibo'))
             },
             getDispencerImage(nomeRecinto?: string): string {
                 if (!nomeRecinto) return '';
