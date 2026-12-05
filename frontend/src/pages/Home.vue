@@ -12,4 +12,3 @@ import { RouterLink } from 'vue-router';
   </RouterLink>
 </template>
 
-<style scoped></style>

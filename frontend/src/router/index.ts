@@ -10,7 +10,6 @@ import Planning from '../pages/Planning.vue'
 import SidebarLayout from '../layouts/SidebarLayout.vue'
 import { useAuthStore } from '../stores/auth.ts'
 import axios from 'axios'
-import './style.css'
 
 
 export const router = createRouter({

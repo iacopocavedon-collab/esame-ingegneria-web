@@ -43,12 +43,11 @@
             getCurrentQuantity(dispencer: SingleDispencer): number {
                 return Math.round((dispencer.capacita * dispencer.percentuale) / 100);
             },
-            getProgressColor(percentuale: number): string {
-                if (percentuale > 80) return '#6aa84f';
-                if (percentuale >= 50) return '#E2BD59';
-                if (percentuale >= 30) return '#e69138';
-                return '#e05252';
-            }
+            getProgressClass(percentuale: number): string {
+                if (percentuale > 75) return 'progress-high';
+                if (percentuale >= 30) return 'progress-medium';
+                return 'progress-low';
+            },
         },
         mounted() {
             this.getDispencer()
@@ -76,9 +75,9 @@
                     <div class="progress-bar">
                         <div
                             class="progress-fill"
+                            :class="getProgressClass(dispencer.percentuale)"
                             :style="{
-                                width: Math.min(100, Math.max(0, dispencer.percentuale)) + '%',
-                                backgroundColor: getProgressColor(dispencer.percentuale)
+                                width: Math.min(100, Math.max(0, dispencer.percentuale)) + '%'
                             }"
                         ></div>
                         <span class="progress-text">
@@ -134,96 +133,3 @@
         </section>
     </div>
 </template>
-
-<style scoped>
-.dispencer-page {
-    padding: 20px;
-}
-
-.back-link {
-    display: inline-block;
-    margin-bottom: 12px;
-}
-
-.top-cards {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-bottom: 20px;
-}
-
-.card {
-    border: 1px solid #ccc;
-    border-radius: 12px;
-    padding: 16px;
-}
-
-.stock-card {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-}
-
-.dispencer-img {
-    width: 100px;
-    height: 100px;
-    object-fit: contain;
-}
-
-.stock-info {
-    flex: 1;
-}
-
-.progress-bar {
-    position: relative;
-    height: 28px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 12px;
-}
-
-.progress-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    background-color: #ddd;
-}
-
-.progress-text {
-    position: relative;
-    z-index: 1;
-}
-
-.stock-details {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.stock-details span,
-.maintenance-item span {
-    display: block;
-    font-size: 0.85rem;
-}
-
-.maintenance-item {
-    margin-bottom: 12px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-th,
-td {
-    padding: 10px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
-}
-</style>
