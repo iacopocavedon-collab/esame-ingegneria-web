@@ -69,3 +69,23 @@ export interface AuthUser{
     username: string
     ruolo: UserRole
 }
+
+export interface UserProfile {
+    email: string
+    username: string
+    nome: string
+    cognome: string
+    telefono: string | null
+    ruolo: string
+}
+
+export interface UserSecuritySettings {
+    two_factor_attivo: boolean
+}
+
+export interface UserNotificationSettings {
+    notif_recinti_email: boolean
+    notif_recinti_sms: boolean
+    notif_distributori_email: boolean
+    notif_distributori_sms: boolean
+}

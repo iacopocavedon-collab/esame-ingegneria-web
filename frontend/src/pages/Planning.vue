@@ -175,8 +175,8 @@
                 }
 
                 try{
-                    //await axios.post('/api/events', payload)
-                    //await this.fecthEvents()
+                    await axios.post('/api/events', payload)
+                    await this.fetchEvents()
                     console.log('Payload pronto per CreateEvent: ', payload)
 
                     this.showForm = false

@@ -18,7 +18,13 @@ app.use(pinia)
 http.interceptors.response.use(
     (response) => response,
     async (error) => {
-        if(axios.isAxiosError(error) && error.response?.status === 401 && !error.config?.url?.endsWith('/api/auth/login')) {
+        const isWrongCurrentPassword =
+            axios.isAxiosError(error) &&
+            error.config?.url?.endsWith('/api/user/me/security') &&
+            error.response?.status === 401 &&
+            error.response.data?.error === 'Password attuale non corretta'
+
+        if(axios.isAxiosError(error) && error.response?.status === 401 && !error.config?.url?.endsWith('/api/auth/login') && !isWrongCurrentPassword) {
             const requestUrl = error.config?.url
             useAuthStore(pinia).clearSession()
 
