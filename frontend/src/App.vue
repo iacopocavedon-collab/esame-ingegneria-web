@@ -1,19 +1,22 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router';
+import { RouterView, useRoute } from 'vue-router';
 import AsideNav from './components/AsideNav.vue'
 
+const route = useRoute()
 </script>
 
 <template>
-  <div class="layout app-layout">
-    <AsideNav />
-    <main class="content">
-      <RouterView />
-    </main>
+  <div class="app-shell" :class="{ 'app-shell--login': route.path === '/login' }">
+    <div class="layout app-layout">
+      <AsideNav v-if="!route.meta.hideSidebar" />
+      <main class="content" :class="{ 'content--login': route.path === '/login' }">
+        <RouterView />
+      </main>
+    </div>
+
+    <footer :class="{ 'footer--login': route.path === '/login' }">
+      <p>Esame Ingegneria dei Sistemi Web - Catellani Pietro - Iacopo Cavedon - 2026/2027</p>
+    </footer>
   </div>
-  
-  <footer>
-    <p>Esame Ingegneria dei Sistemi Web - Catellani Pietro - Iacopo Cavedon - 2026/2027</p>
-  </footer>
 </template>
 

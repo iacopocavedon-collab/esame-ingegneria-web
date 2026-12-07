@@ -6,12 +6,14 @@ export interface Enclosures{
 
 export interface EnclosureAnimal {
     codice: number
-    nome_animale: string 
-    specie: string 
-    peso: number
+    codice_animale: number | null
+    nome_animale: string | null
+    specie: string | null
+    peso: number | null
 }
 
 export interface EnclosureMeal {
+    codice: number 
     nome_pasto: string
     orario: string
 }
@@ -48,7 +50,7 @@ export interface CalendarEvent{
     titolo: string
     data_ora: string
     tipo: string
-    note: string | null
+    nota_aggiuntiva: string | null
     nome_recinto: string | null
     nome_distributore: string | null 
     //null per via del left join, un evento può rigurdare un recinto e non un distributore e così via
@@ -88,4 +90,23 @@ export interface UserNotificationSettings {
     notif_recinti_sms: boolean
     notif_distributori_email: boolean
     notif_distributori_sms: boolean
+}
+
+export interface ManageUser{
+    email: string
+    username: string
+    nome: string
+    cognome: string
+    telefono: string | null
+    ruolo: string
+}
+
+export interface CreateManagedUser {
+    email: string
+    username: string
+    nome: string
+    cognome: string
+    telefono: string | null
+    ruolo: UserRole
+    password: string
 }

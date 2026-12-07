@@ -1,4 +1,4 @@
-import type { UserProfile, UserSecuritySettings, UserNotificationSettings } from "@/types";
+import type { UserProfile, UserSecuritySettings, UserNotificationSettings, ManageUser, CreateManagedUser, UserRole } from "../types";
 import { http } from "./http"
 
 export async function getMyProfile(): Promise<UserProfile> {
@@ -30,4 +30,21 @@ export async function updateMyNotifications(settings: UserNotificationSettings):
 
 export async function updateMyPassword( oldPassword: string, newPassword: string): Promise<void> {
     await http.put('/api/user/me/security', { oldPassword, newPassword })
+}
+
+export async function getUsers(): Promise<ManageUser[]> {
+    const { data } = await http.get<ManageUser[]>('/api/user')
+    return data
+}
+
+export async function createUser(user: CreateManagedUser): Promise<void> {
+    await http.post('/api/user', user)
+}
+
+export async function updateUserRole(email: string, ruolo: UserRole): Promise<void> {
+    await http.put('/api/user', { email, ruolo })
+}
+
+export async function deleteUser(email: string): Promise<void> {
+    await http.delete('/api/user', { data: { email } })
 }

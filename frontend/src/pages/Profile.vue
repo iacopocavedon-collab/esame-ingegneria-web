@@ -1,130 +1,134 @@
-<script setup lang="ts">
+<script lang="ts">
 import axios from 'axios'
-import { onMounted, ref } from 'vue'
-import { getMyProfile, updateMyProfile, getMySecurity, updateMySecurity, getMyNotifications, updateMyNotifications, updateMyPassword } from '@/services/user'
-import { type UserSecuritySettings, type UserProfile, type UserNotificationSettings } from '@/types'
+import { defineComponent } from 'vue'
+import { getMyProfile, updateMyProfile, getMySecurity, updateMySecurity, getMyNotifications, updateMyNotifications, updateMyPassword } from '../services/user'
+import type { UserSecuritySettings, UserProfile, UserNotificationSettings } from '../types'
 
-const profile = ref<UserProfile | null>(null)
-const errorMessage = ref('')
-const saveError = ref('')
-const saveSuccess = ref('')
-const saving = ref(false)
+export default defineComponent({
+    data() {
+        return {
+            profile: null as UserProfile | null,
+            errorMessage: '',
+            saveError: '',
+            saveSuccess: '',
+            saving: false,
 
-const securitySettings = ref<UserSecuritySettings | null>(null)
-const securityError = ref('')
-const savingSecurity = ref(false)
+            securitySettings: null as UserSecuritySettings | null,
+            securityError: '',
+            savingSecurity: false,
 
-const notifications = ref<UserNotificationSettings | null>(null)
-const notificationsError = ref('')
-const notificationsSaveError = ref('')
-const notificationsSuccess = ref('')
-const savingNotifications = ref(false)
+            notifications: null as UserNotificationSettings | null,
+            notificationsError: '',
+            notificationsSaveError: '',
+            notificationsSuccess: '',
+            savingNotifications: false,
 
-const oldPassword = ref('')
-const newPassword = ref('')
-const passwordError = ref('')
-const passwordSuccess = ref('')
-const savingPassword = ref(false)
-const activeTab = ref<'information' | 'security' | 'notifications'>('information')
-
-onMounted(async () => {
-    try {
-        profile.value = await getMyProfile()
-    } catch {
-        errorMessage.value = 'Impossibile caricare il profilo.'
-    }
-
-    try {
-        securitySettings.value = await getMySecurity()
-    } catch {
-        securityError.value = 'Impossibile caricare le impostazioni di sicurezza.'
-    }
-
-    try {
-        notifications.value = await getMyNotifications()
-    } catch {
-        notificationsError.value = 'Impossibile caricare le preferenze di notifica.'
-    }
-})
-
-async function saveProfile() {
-    if(!profile.value) 
-        return
-
-    saveError.value = ''
-    saveSuccess.value = ''
-    saving.value = true
-
-    try {
-        await updateMyProfile({
-            nome: profile.value.nome,
-            cognome: profile.value.cognome,
-            telefono: profile.value.telefono
-        })
-        saveSuccess.value = 'Profilo aggiornato.'
-    } catch {
-        saveError.value = 'Impossibile aggiornare il profilo.'
-    } finally {
-        saving.value = false
-    }
-}
-
-async function toggleTwoFactor(){
-    if(!securitySettings.value || savingSecurity.value)
-        return
-
-    const nextValue = !securitySettings.value.two_factor_attivo
-    savingSecurity.value = true
-    securityError.value = ''
-
-    try {
-        await updateMySecurity(nextValue)
-        securitySettings.value.two_factor_attivo = nextValue
-    } catch {
-        securityError.value = "Impossibile aggiornare le impostazioni di sicurezza."
-    } finally {
-        savingSecurity.value = false
-    }
-}
-
-async function saveNotifications() {
-    if(!notifications.value || savingNotifications.value)
-        return
-
-    notificationsSaveError.value = ''
-    notificationsSuccess.value = ''
-    savingNotifications.value = true
-
-    try {
-        await updateMyNotifications({ ...notifications.value })
-        notificationsSuccess.value = 'Preferenze aggiornate.'
-    } catch {
-        notificationsSaveError.value = 'Impossibile aggiornare le preferenze di notifica.'
-    } finally {
-        savingNotifications.value = false
-    }
-}
-
-async function changePassword() {
-    passwordError.value = ''
-    passwordSuccess.value = ''
-    savingPassword.value = true
-
-    try {
-        await updateMyPassword(oldPassword.value, newPassword.value)
-        oldPassword.value = ''
-        newPassword.value = ''
-        passwordSuccess.value = 'Password aggiornata.'
-    } catch (error) {
-        if ( axios.isAxiosError(error) && error.response?.status === 401 && error.response.data?.error === 'Password attuale non corretta' ) {
-            passwordError.value = 'La password attuale non è corretta.'
-        } else {
-            passwordError.value = 'Impossibile aggiornare la password.'
+            oldPassword: '',
+            newPassword: '',
+            passwordError: '',
+            passwordSuccess: '',
+            savingPassword: false,
+            activeTab: 'information' as 'information' | 'security' | 'notifications',
         }
-    } finally {
-        savingPassword.value = false
-    }
-}
+    },
+    methods: {
+        async saveProfile() {
+            if (!this.profile) return
+
+            this.saveError = ''
+            this.saveSuccess = ''
+            this.saving = true
+
+            try {
+                await updateMyProfile({
+                    nome: this.profile.nome,
+                    cognome: this.profile.cognome,
+                    telefono: this.profile.telefono,
+                })
+                this.saveSuccess = 'Profilo aggiornato.'
+            } catch {
+                this.saveError = 'Impossibile aggiornare il profilo.'
+            } finally {
+                this.saving = false
+            }
+        },
+        async toggleTwoFactor() {
+            if (!this.securitySettings || this.savingSecurity) return
+
+            const nextValue = !this.securitySettings.two_factor_attivo
+            this.savingSecurity = true
+            this.securityError = ''
+
+            try {
+                await updateMySecurity(nextValue)
+                this.securitySettings.two_factor_attivo = nextValue
+            } catch {
+                this.securityError = 'Impossibile aggiornare le impostazioni di sicurezza.'
+            } finally {
+                this.savingSecurity = false
+            }
+        },
+        async saveNotifications() {
+            if (!this.notifications || this.savingNotifications) return
+
+            this.notificationsSaveError = ''
+            this.notificationsSuccess = ''
+            this.savingNotifications = true
+
+            try {
+                await updateMyNotifications({ ...this.notifications })
+                this.notificationsSuccess = 'Preferenze aggiornate.'
+            } catch {
+                this.notificationsSaveError = 'Impossibile aggiornare le preferenze di notifica.'
+            } finally {
+                this.savingNotifications = false
+            }
+        },
+        async changePassword() {
+            this.passwordError = ''
+            this.passwordSuccess = ''
+            this.savingPassword = true
+
+            try {
+                await updateMyPassword(this.oldPassword, this.newPassword)
+                this.oldPassword = ''
+                this.newPassword = ''
+                this.passwordSuccess = 'Password aggiornata.'
+            } catch (error) {
+                if (
+                    axios.isAxiosError(error) &&
+                    error.response?.status === 401 &&
+                    error.response.data?.error === 'Password attuale non corretta'
+                ) {
+                    this.passwordError = 'La password attuale non è corretta.'
+                } else {
+                    this.passwordError = 'Impossibile aggiornare la password.'
+                }
+            } finally {
+                this.savingPassword = false
+            }
+        },
+    },
+    async mounted() {
+        try {
+            this.profile = await getMyProfile()
+        } catch {
+            this.errorMessage = 'Impossibile caricare il profilo.'
+        }
+
+        try {
+            this.securitySettings = await getMySecurity()
+        } catch {
+            this.securityError = 'Impossibile caricare le impostazioni di sicurezza.'
+        }
+
+        try {
+            this.notifications = await getMyNotifications()
+        } catch {
+            this.notificationsError = 'Impossibile caricare le preferenze di notifica.'
+        }
+    },
+})
 </script>
 
 <template>
@@ -190,7 +194,7 @@ async function changePassword() {
                             <input id="profile-phone" v-model="profile.telefono" type="tel" />
                         </label>
 
-                        <button class="profile-action" type="submit" :disabled="saving">
+                        <button class="profile-action action-button" type="submit" :disabled="saving">
                             {{ saving ? 'Salvataggio...' : 'Salva modifiche' }}
                         </button>
                         <p v-if="saveError" class="profile-error" role="alert">{{ saveError }}</p>
@@ -263,7 +267,7 @@ async function changePassword() {
                                     required
                                 />
                             </label>
-                            <button class="profile-action" type="submit" :disabled="savingPassword">
+                            <button class="profile-action action-button" type="submit" :disabled="savingPassword">
                                 {{ savingPassword ? 'Aggiornamento...' : 'Aggiorna password' }}
                             </button>
                             <p v-if="passwordError" class="profile-error" role="alert">{{ passwordError }}</p>
@@ -333,7 +337,7 @@ async function changePassword() {
                             </span>
                         </label>
 
-                        <button class="profile-action" type="submit" :disabled="savingNotifications">
+                        <button class="profile-action action-button" type="submit" :disabled="savingNotifications">
                             {{ savingNotifications ? 'Salvataggio...' : 'Salva preferenze' }}
                         </button>
                         <p v-if="notificationsSaveError" class="profile-error" role="alert">
@@ -348,227 +352,3 @@ async function changePassword() {
         </section>
     </main>
 </template>
-
-<style scoped>
-.profile-page {
-    width: 100%;
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 28px 20px;
-}
-
-.profile-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: flex-end;
-}
-
-.profile-tabs .profile-tab {
-    min-height: 44px;
-    padding: 9px 18px;
-    border: 2px solid var(--color-dark);
-    border-bottom: 0;
-    border-radius: 12px 12px 0 0;
-    background: rgba(40, 54, 24, 0.08);
-    color: var(--color-dark);
-    box-shadow: none;
-}
-
-.profile-tabs .profile-tab:hover {
-    background: rgba(188, 108, 37, 0.18);
-}
-
-.profile-tabs .profile-tab.is-active,
-.profile-tabs .profile-tab.is-active:hover {
-    position: relative;
-    z-index: 1;
-    margin-bottom: -2px;
-    border-bottom: 2px solid var(--color-light);
-    background: var(--color-light);
-    color: var(--color-dark);
-}
-
-.profile-panel {
-    min-height: 360px;
-    padding: 28px;
-    border: 2px solid var(--color-dark);
-    border-radius: 0 16px 16px 16px;
-    background: var(--color-light);
-    box-shadow: var(--shadow-card);
-}
-
-.profile-tab-panel h2 {
-    margin-bottom: 22px;
-    text-align: left;
-}
-
-.profile-form {
-    display: grid;
-    gap: 16px;
-    max-width: 620px;
-}
-
-.profile-field {
-    display: grid;
-    gap: 6px;
-    font-weight: 600;
-}
-
-.profile-action {
-    justify-self: start;
-}
-
-.profile-details {
-    display: grid;
-    gap: 12px;
-    margin-top: 24px;
-}
-
-.profile-details dt {
-    font-size: 0.85rem;
-    opacity: 0.75;
-}
-
-.profile-details dd {
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-.profile-password {
-    margin-top: 32px;
-    padding-top: 24px;
-    border-top: 1px solid var(--border-soft);
-}
-
-.profile-password h3 {
-    margin-bottom: 16px;
-    text-align: left;
-}
-
-.profile-switch {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 52px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border-soft);
-    cursor: pointer;
-}
-
-.profile-switch-control {
-    position: relative;
-    flex: 0 0 48px;
-    width: 48px;
-    height: 28px;
-}
-
-.profile-switch-input {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    width: 48px;
-    height: 28px;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    box-shadow: none;
-    opacity: 0;
-    cursor: pointer;
-}
-
-.profile-switch-input:focus {
-    border: 0;
-    box-shadow: none;
-}
-
-.profile-switch-track {
-    position: absolute;
-    inset: 0;
-    display: block;
-    border-radius: 999px;
-    background: rgba(40, 54, 24, 0.35);
-    transition: background-color 0.2s ease;
-    pointer-events: none;
-}
-
-.profile-switch-track::before {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #fff;
-    content: '';
-    transition: transform 0.2s ease;
-}
-
-.profile-switch-input:checked + .profile-switch-track {
-    background: var(--color-accent);
-}
-
-.profile-switch-input:checked + .profile-switch-track::before {
-    transform: translateX(20px);
-}
-
-.profile-switch-input:focus-visible + .profile-switch-track {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-}
-
-.profile-switch-input:disabled {
-    cursor: wait;
-}
-
-.profile-switch-input:disabled + .profile-switch-track {
-    opacity: 0.65;
-}
-
-.profile-switch-status {
-    min-width: 82px;
-    color: rgba(40, 54, 24, 0.75);
-    font-size: 0.9rem;
-    text-align: right;
-}
-
-.profile-error {
-    margin-top: 10px;
-    color: #a12622;
-    font-weight: 600;
-}
-
-.profile-success,
-.profile-loading {
-    margin-top: 10px;
-}
-
-@media (max-width: 560px) {
-    .profile-page {
-        padding: 20px 12px;
-    }
-
-    .profile-tabs {
-        gap: 4px;
-    }
-
-    .profile-tabs .profile-tab {
-        flex: 1 1 auto;
-        padding: 8px 10px;
-        font-size: 0.9rem;
-    }
-
-    .profile-panel {
-        min-height: 320px;
-        padding: 20px 16px;
-    }
-
-    .profile-switch-status {
-        display: none;
-    }
-}
-</style>

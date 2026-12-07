@@ -1,5 +1,5 @@
 <script lang="ts">
-    import axios from 'axios';
+    import { http } from '../services/http';
     import { type CalendarEvent, type CalendarCell, type Enclosures, type Dispencers } from '../types';
     import { defineComponent } from "vue"
 
@@ -25,10 +25,13 @@
                 events: [] as CalendarEvent[],
                 loading: false, // per caricamento
                 error: '' as string, // in caso di errore
+                deletingEventCode: null as number | null,
+                eventActionError: '',
 
                 showForm: false, // verifica che il form sia attivo oppure disattivato
                 enclosures: [] as Enclosures[],
                 dispencers: [] as Dispencers[],
+                optionsError: '',
                 newEvent: {
                     titolo: '',
                     data_ora: '',
@@ -101,21 +104,23 @@
             },
         },
         methods: {
-            async fetchEvents() {
+            async fetchEvents(): Promise<boolean> {
                 this.loading = true
                 this.error = ''
                 try{
-                    const response = await axios.get('/api/events')
+                    const response = await http.get('/api/events')
                     this.events = response.data.calendar ?? []
+                    return true
                 } catch {
                     this.error = "Impossibile caricare gli eventi del calendario"
+                    return false
                 } finally {
                     this.loading = false
                 }
             },
-            pervMonth() {
+            prevMonth() {
                 if(this.currentMonth === 0){
-                    this.currentMonth = 1
+                    this.currentMonth = 11
                     this.currentYear -= 1
                 } else {
                     this.currentMonth -= 1
@@ -147,15 +152,16 @@
                 return d.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'})
             },
             async fetchFormOptions(){
+                this.optionsError = ''
                 try{
                     const [encRes, dispRes] = await Promise.all([ // promise all lancia le richieste HTTP in parallelo 
-                        axios.get('/api/enclosures'), // encRes prende la parte di questa richiesta
-                        axios.get('/api/dispencers') // dispRes prende la parte di questa richiesta
+                        http.get('/api/enclosures'), // encRes prende la parte di questa richiesta
+                        http.get('/api/dispencers') // dispRes prende la parte di questa richiesta
                     ]);
                     this.enclosures = encRes.data ?? []
                     this.dispencers = dispRes.data ?? []
                 } catch {
-                    // gestione errore
+                    this.optionsError = 'Impossibile caricare recinti e distributori.'
                 }
             },
             toggleForm() {
@@ -175,11 +181,7 @@
                 }
 
                 try{
-                    await axios.post('/api/events', payload)
-                    await this.fetchEvents()
-                    console.log('Payload pronto per CreateEvent: ', payload)
-
-                    this.showForm = false
+                    await http.post('/api/events', payload)
                     this.newEvent = {
                         titolo: '',
                         data_ora: '',
@@ -188,8 +190,37 @@
                         distributore_codice: null,
                         nota_aggiuntiva: ''
                     } 
+
+                    if (!(await this.fetchEvents())) {
+                        this.error = 'Evento creato, ma non è stato possibile aggiornare il calendario.'
+                        return
+                    }
+
+                    console.log('Payload pronto per CreateEvent: ', payload)
+                    this.showForm = false
                 } catch {
                     this.error = "Errore nella crezione dell'evento"
+                }
+            },
+            async deleteEvent(event: CalendarEvent) {
+                if (this.deletingEventCode !== null) return
+                if (!window.confirm(`Eliminare l'evento "${event.titolo}"?`)) return
+
+                this.eventActionError = ''
+                this.deletingEventCode = event.codice
+
+                try {
+                    await http.delete('/api/events', { data: { codice: event.codice } })
+                    this.events = this.events.filter((item) => item.codice !== event.codice)
+
+                    if (!(await this.fetchEvents())) {
+                        this.eventActionError =
+                            'Evento eliminato, ma non è stato possibile aggiornare il calendario.'
+                    }
+                } catch {
+                    this.eventActionError = "Impossibile eliminare l'evento."
+                } finally {
+                    this.deletingEventCode = null
                 }
             }
         },
@@ -205,7 +236,7 @@
     <div class="planning-page">
         <div class="calendar-card">
             <header class="calendar-header">
-                <button type="button" class="nav-btn" @click="pervMonth" aria-label="Mese precedente">&lt</button>
+                <button type="button" class="nav-btn" @click="prevMonth" aria-label="Mese precedente">&lt</button>
                 <h2 class="month-title">{{ monthLabel }}</h2>
                 <button type="button" class="nav-btn" @click="nextMonth" aria-label="Mese successivo">&gt</button>
             </header>
@@ -258,6 +289,10 @@
             </div>
             
             <form v-if="showForm" class="event-form" @submit.prevent="submitEvent">
+                <p v-if="optionsError" class="status-msg error" role="alert">
+                    {{ optionsError }}
+                </p>
+
                 <label>
                     Titolo
                     <input type="text" v-model="newEvent.titolo" required />
@@ -299,8 +334,14 @@
                     <textarea v-model="newEvent.nota_aggiuntiva" rows="2"></textarea>
                 </label>
 
-                <button type="submit" class="submit-btn">Salva</button>
+                <button type="submit" class="submit-btn action-button" :disabled="deletingEventCode !== null">
+                    Salva
+                </button>
             </form>
+
+            <p v-if="eventActionError" class="status-msg error" role="alert">
+                {{ eventActionError }}
+            </p>
 
             <ul v-if="selectedDayEvents.length">
                 <li v-for="ev in selectedDayEvents" :key="ev.codice" class="detail-item">
@@ -309,7 +350,17 @@
                     <span v-if="ev.nome_recinto || ev.nome_distributore" class="detail-target">
                         ({{ ev.nome_recinto || ev.nome_distributore }})
                     </span>
-                    <p v-if="ev.note" class="detail-note">{{ ev.note }}</p>
+                    <p v-if="ev.nota_aggiuntiva" class="detail-note">{{ ev.nota_aggiuntiva }}</p>
+                    <div class="action-button-group">
+                        <button
+                            class="action-button action-button--danger"
+                            type="button"
+                            @click="deleteEvent(ev)"
+                            :disabled="deletingEventCode !== null"
+                        >
+                            {{ deletingEventCode === ev.codice ? 'Eliminazione...' : 'Elimina' }}
+                        </button>
+                    </div>
                 </li>
             </ul>
             <p v-else class="empty-msg">Nessun evento previsto per questo giorno.</p>
