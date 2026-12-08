@@ -1,6 +1,6 @@
 <script lang="ts">
     import { type EnclosureAnimal, type EnclosureMeal } from '../types';
-    import { getEnclosureById as fetchEnclosureById, addEnclosureMeal, updateEnclosureMeal, deleteEnclosureMeal, addEnclosureAnimal, updateEnclosureAnimal, deleteEnclosureAnimal } from '../services/enclosures';
+    import { getEnclosures as fetchEnclosures, getEnclosureById as fetchEnclosureById, addEnclosureMeal, updateEnclosureMeal, deleteEnclosureMeal, addEnclosureAnimal, updateEnclosureAnimal, deleteEnclosureAnimal } from '../services/enclosures';
     import { defineComponent } from "vue"
 
     export default defineComponent({
@@ -8,6 +8,8 @@
           return {
               animals: [] as EnclosureAnimal[],
               mealsProgram: [] as EnclosureMeal[],
+              enclosureName: '',
+              enclosureNameError: '',
               newMeal: {
                 nome: '',
                 orario: ''
@@ -30,9 +32,20 @@
           }
       }, methods: {
           async getEnclosures() {
-              const data = await fetchEnclosureById(String(this.$route.params.idAnimale))
+              const enclosureCode = Number(this.$route.params.idAnimale)
+              this.enclosureNameError = ''
+              const [data, enclosures] = await Promise.all([
+                  fetchEnclosureById(String(enclosureCode)),
+                  fetchEnclosures().catch(() => {
+                      this.enclosureNameError = 'Impossibile caricare il nome del recinto.'
+                      return []
+                  })
+              ])
               this.animals = data.animals
               this.mealsProgram = data.meals_program
+              this.enclosureName = enclosures.find((enclosure) => enclosure.codice === enclosureCode)?.nome ?? ''
+              if (!this.enclosureName && !this.enclosureNameError)
+                  this.enclosureNameError = 'Nome del recinto non trovato.'
           },
           async addMeal() {
               const codiceRecinto = Number(this.$route.params.idAnimale)
@@ -245,14 +258,15 @@
 </script>
 
 <template>
-  <main class="enclosure-page">
-    <RouterLink to="/enclosures" class="back-link">← Torna ai recinti</RouterLink>
-
-    <h1>Dettaglio recinto</h1>
+  <div class="enclosure-page">
+    <header class="enclosure-page__header">
+      <h1>Recinto <span v-if="enclosureName"> {{ enclosureName }}</span></h1>
+    </header>
+    <p v-if="enclosureNameError" class="status-msg error" role="alert">{{ enclosureNameError }}</p>
 
     <div class="enclosure-grid">
       <section class="card">
-        <h2>Animali</h2>
+        <h2>{{ enclosureName || 'Animali' }}</h2>
         <table>
           <thead>
             <tr>
@@ -277,7 +291,7 @@
                   :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
               </td>
               <td>
-                <div class="action-button-group">
+                <div class="action-button-group animal-actions">
                   <button class="action-button" type="button" @click="updateAnimal(animal)"
                     :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null">
                     {{ updatingAnimalCode === animal.codice_animale ? 'Salvataggio...' : 'Salva' }}
@@ -387,5 +401,5 @@
         </form>
       </section>
     </div>
-  </main>
+  </div>
 </template>

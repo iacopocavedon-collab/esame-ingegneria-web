@@ -57,10 +57,6 @@
 
 <template>
     <div class="dispencer-page" v-if="dispencer">
-        <RouterLink to="/dispencers" class="back-link">
-            ← Torna all'elenco distributori
-        </RouterLink>
-
         <h1>{{ dispencer.nome_distributore }}</h1>
 
         <div class="top-cards">

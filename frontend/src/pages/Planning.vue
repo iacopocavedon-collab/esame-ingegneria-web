@@ -234,6 +234,7 @@
 
 <template>
     <div class="planning-page">
+        <h1>Programmazione</h1>
         <div class="calendar-card">
             <header class="calendar-header">
                 <button type="button" class="nav-btn" @click="prevMonth" aria-label="Mese precedente">&lt</button>
@@ -365,6 +366,5 @@
             </ul>
             <p v-else class="empty-msg">Nessun evento previsto per questo giorno.</p>
         </section>
-
     </div>
 </template>

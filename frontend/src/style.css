@@ -427,6 +427,17 @@ footer {
   line-height: 1.65;
 }
 
+.enclosures-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.enclosures-page h1 {
+  margin-bottom: 16px;
+}
+
 /* Login */
 .login-page {
   display: grid;
@@ -563,6 +574,14 @@ footer {
   padding: 20px;
 }
 
+.dispencers-page {
+  min-width: 0;
+}
+
+.dispencers-page h1 {
+  margin-bottom: 0;
+}
+
 .dispencers .box {
   display: flex;
   flex-direction: column;
@@ -604,13 +623,6 @@ footer {
   padding: 20px;
 }
 
-.dispencer-page .back-link {
-  display: inline-block;
-  margin-bottom: 16px;
-  color: var(--color-accent);
-  font-weight: 700;
-}
-
 .dispencer-page .top-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -636,11 +648,23 @@ footer {
   padding: 24px;
 }
 
-.enclosure-page .back-link {
-  display: inline-block;
-  margin-bottom: 16px;
-  color: var(--color-accent);
-  font-weight: 700;
+.enclosure-page__header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.enclosure-page__header h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.enclosure-page .animal-actions {
+  justify-content: center;
 }
 
 .enclosure-grid {
@@ -818,12 +842,18 @@ footer {
 /* Planning calendar */
 .planning-page {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 24px;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px;
+  padding: 0;
   color: var(--color-dark);
+}
+
+.planning-page > h1 {
+  flex: 0 0 100%;
+  margin-bottom: 0;
 }
 
 .calendar-card,
@@ -1482,7 +1512,11 @@ footer {
 
   .planning-page {
     flex-direction: column;
-    padding: 16px;
+  }
+
+  .planning-page > h1 {
+    flex: 0 0 auto;
+    width: 100%;
   }
 
   .calendar-card,

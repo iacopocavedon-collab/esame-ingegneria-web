@@ -42,32 +42,35 @@
 </script>
 
 <template>
-    <div class="dispencers">
-        <RouterLink
-            v-for="dispencer in dispencers"
-            :key="dispencer.codice"
-            :to="'/dispencers/' + dispencer.codice"
-            class="box"
-            :class="dispencer.nome_distributore.toLowerCase()"
-        >
-            <div class="dispencer-title">{{ dispencer.nome_recinto }}</div>
-            <img
-                class="dispencer-img"
-                :src="getDispencerImage(dispencer.nome_recinto)"
-                :alt="dispencer.nome_distributore"
-            />
-            <div class="progress-bar">
-                <div
-                    class="progress-fill"
-                    :class="getProgressClass(dispencer.percentuale)"
-                    :style="{
-                        width: Math.min(100, Math.max(0, dispencer.percentuale)) + '%'
-                    }"
-                ></div>
-                <span class="progress-text">
-                    {{ dispencer.nome_distributore.split(' - ')[0] }}: {{ dispencer.percentuale }}%
-                </span>
-            </div>
-        </RouterLink>
+    <div class="dispencers-page">
+        <h1>Distributori</h1>
+        <div class="dispencers">
+            <RouterLink
+                v-for="dispencer in dispencers"
+                :key="dispencer.codice"
+                :to="'/dispencers/' + dispencer.codice"
+                class="box"
+                :class="dispencer.nome_distributore.toLowerCase()"
+            >
+                <div class="dispencer-title">{{ dispencer.nome_recinto }}</div>
+                <img
+                    class="dispencer-img"
+                    :src="getDispencerImage(dispencer.nome_recinto)"
+                    :alt="dispencer.nome_distributore"
+                />
+                <div class="progress-bar">
+                    <div
+                        class="progress-fill"
+                        :class="getProgressClass(dispencer.percentuale)"
+                        :style="{
+                            width: Math.min(100, Math.max(0, dispencer.percentuale)) + '%'
+                        }"
+                    ></div>
+                    <span class="progress-text">
+                        {{ dispencer.nome_distributore.split(' - ')[0] }}: {{ dispencer.percentuale }}%
+                    </span>
+                </div>
+            </RouterLink>
+        </div>
     </div>
 </template>
