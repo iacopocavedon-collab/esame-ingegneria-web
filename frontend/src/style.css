@@ -284,9 +284,20 @@ footer {
 }
 
 .sidebar .profile a {
+  display: inline-block;
+  max-width: 100%;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+  border-radius: 8px;
+  background: rgba(254, 250, 224, 0.08);
   color: var(--color-light);
   font-size: 1.1rem;
   font-weight: 700;
+  transition: background-color 0.18s ease;
+}
+
+.sidebar .profile a:hover {
+  background: rgba(254, 250, 224, 0.16);
 }
 
 .sidebar-menu-toggle {
@@ -1366,6 +1377,10 @@ footer {
   padding: 10px 0;
   border-bottom: 1px solid var(--border-soft);
   cursor: pointer;
+}
+
+.profile-page #panel-security .profile-switch {
+  border-bottom: 0;
 }
 
 .profile-page .profile-switch-control {
