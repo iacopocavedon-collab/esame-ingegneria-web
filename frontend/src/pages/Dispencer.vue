@@ -108,24 +108,26 @@
 
         <section class="card sensors-card">
             <h2>Sensori e Diagnostica Hardware</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Sensore</th>
-                        <th>Tipo / Codice</th>
-                        <th>Valore Rilevato</th>
-                        <th>Stato</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="sensor in sensors" :key="sensor.sigla">
-                        <td><strong>{{ sensor.nome }}</strong></td>
-                        <td>{{ sensor.tipo }} ({{ sensor.sigla }})</td>
-                        <td>{{ sensor.valore }} {{ sensor.unita_misura }}</td>
-                        <td>{{ sensor.stato }}</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="table-scroll">
+                <table class="sensor-table">
+                    <thead>
+                        <tr>
+                            <th>Sensore</th>
+                            <th>Tipo / Codice</th>
+                            <th>Valore Rilevato</th>
+                            <th>Stato</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="sensor in sensors" :key="sensor.sigla">
+                            <td><strong>{{ sensor.nome }}</strong></td>
+                            <td>{{ sensor.tipo }} ({{ sensor.sigla }})</td>
+                            <td>{{ sensor.valore }} {{ sensor.unita_misura }}</td>
+                            <td>{{ sensor.stato }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
     </div>
 </template>

@@ -268,6 +268,12 @@
                             class="event-pill"
                             :title="`${formatTime(ev.data_ora)} - ${ev.titolo}`"
                         >{{ ev.titolo }}</span>
+                        <span
+                            class="event-count"
+                            :aria-label="`${cell.events.length} ${cell.events.length === 1 ? 'evento' : 'eventi'}`"
+                        >
+                            {{ cell.events.length }}
+                        </span>
                     </div>
                 </button>
             </div>

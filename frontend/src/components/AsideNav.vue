@@ -6,7 +6,8 @@ export default defineComponent({
     data() {
         return {
             logoutError: '',
-            loggingOut: false
+            loggingOut: false,
+            menuOpen: false
         }
     },
     setup() {
@@ -14,6 +15,9 @@ export default defineComponent({
         return { auth }
     },
     methods: {
+        closeMenu() {
+            this.menuOpen = false
+        },
         async logout() {
             if (this.loggingOut) return
 
@@ -35,26 +39,39 @@ export default defineComponent({
 
 <template>
     <aside class="sidebar">
-        <div class="profile">
-            <RouterLink to="/profile">
-                {{ auth.user?.username ?? 'Utente' }}
-            </RouterLink>
+        <div class="sidebar-header">
+            <div class="profile">
+                <RouterLink to="/profile" @click="closeMenu">
+                    {{ auth.user?.username ?? 'Utente' }}
+                </RouterLink>
+            </div>
+            <button
+                type="button"
+                class="sidebar-menu-toggle"
+                aria-controls="sidebar-navigation sidebar-actions"
+                :aria-expanded="menuOpen"
+                :aria-label="menuOpen ? 'Chiudi il menu di navigazione' : 'Apri il menu di navigazione'"
+                @click="menuOpen = !menuOpen"
+            >
+                <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
+                {{ menuOpen ? 'Chiudi' : 'Menu' }}
+            </button>
         </div>
-        <nav>
-            <RouterLink to="/enclosures">
+        <nav id="sidebar-navigation" :class="{ 'is-collapsed': !menuOpen }">
+            <RouterLink to="/enclosures" @click="closeMenu">
                 Recinti
             </RouterLink>
-            <RouterLink to="/dispencers">
+            <RouterLink to="/dispencers" @click="closeMenu">
                 Distributori
             </RouterLink>
-            <RouterLink to="/planning">
+            <RouterLink to="/planning" @click="closeMenu">
                 Programmazione
             </RouterLink>
-            <RouterLink v-if="auth.user?.ruolo === 'amministratore'" to="/users">
+            <RouterLink v-if="auth.user?.ruolo === 'amministratore'" to="/users" @click="closeMenu">
                 Gestione utenti
             </RouterLink>
         </nav>
-        <div class="sidebar-actions">
+        <div id="sidebar-actions" class="sidebar-actions" :class="{ 'is-collapsed': !menuOpen }">
             <p v-if="logoutError" class="logout-error" role="alert">{{ logoutError }}</p>
             <button
                 v-if="auth.user"

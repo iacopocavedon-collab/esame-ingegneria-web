@@ -149,19 +149,20 @@ export default defineComponent({
     <p v-if="loading">Caricamento utenti...</p>
     <p v-else-if="errorMessage" role="alert">{{ errorMessage }}</p>
     
-    <table v-else-if="users.length">
-      <thead>
-        <tr>
-          <th>Nome</th>
-          <th>Username</th>
-          <th>Email</th>
-          <th>Telefono</th>
-          <th>Ruolo</th>
-          <th>Azioni</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="user in users" :key="user.email">
+    <div v-else-if="users.length" class="table-scroll">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Telefono</th>
+            <th>Ruolo</th>
+            <th>Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="user in users" :key="user.email">
             <td>{{ user.nome }} {{ user.cognome }}</td>
             <td>{{ user.username }}</td>
             <td>{{ user.email }}</td>
@@ -193,9 +194,10 @@ export default defineComponent({
                     {{ deletingEmail === user.email ? 'Eliminazione...' : 'Elimina' }}
                 </button>
             </td>
-        </tr>
-      </tbody>
-    </table>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <p v-else>Nessun utente trovato.</p>
     <p v-if="deleteError" role="alert">{{ deleteError }}</p>

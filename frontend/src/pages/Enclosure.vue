@@ -267,44 +267,46 @@
     <div class="enclosure-grid">
       <section class="card">
         <h2>{{ enclosureName || 'Animali' }}</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>Specie</th>
-              <th>Peso</th>
-              <th>Azioni</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="animal in animals" :key="animal.codice_animale ?? animal.codice">
-              <td>
-                <input v-model="animal.nome_animale" aria-label="Nome animale"
-                  :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
-              </td>
-              <td>
-                <input v-model="animal.specie" aria-label="Specie animale"
-                  :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
-              </td>
-              <td>
-                <input v-model.number="animal.peso" type="number" min="0" step="any" aria-label="Peso animale"
-                  :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
-              </td>
-              <td>
-                <div class="action-button-group animal-actions">
-                  <button class="action-button" type="button" @click="updateAnimal(animal)"
-                    :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null">
-                    {{ updatingAnimalCode === animal.codice_animale ? 'Salvataggio...' : 'Salva' }}
-                  </button>
-                  <button class="action-button action-button--danger" type="button" @click="deleteAnimal(animal)"
-                    :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null">
-                    {{ deletingAnimalCode === animal.codice_animale ? 'Eliminazione...' : 'Elimina' }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-scroll">
+          <table class="animal-table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Specie</th>
+                <th>Peso</th>
+                <th>Azioni</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="animal in animals" :key="animal.codice_animale ?? animal.codice">
+                <td>
+                  <input v-model="animal.nome_animale" aria-label="Nome animale"
+                    :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
+                </td>
+                <td>
+                  <input v-model="animal.specie" aria-label="Specie animale"
+                    :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
+                </td>
+                <td>
+                  <input v-model.number="animal.peso" type="number" min="0" step="any" aria-label="Peso animale"
+                    :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
+                </td>
+                <td>
+                  <div class="action-button-group animal-actions">
+                    <button class="action-button" type="button" @click="updateAnimal(animal)"
+                      :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null">
+                      {{ updatingAnimalCode === animal.codice_animale ? 'Salvataggio...' : 'Salva' }}
+                    </button>
+                    <button class="action-button action-button--danger" type="button" @click="deleteAnimal(animal)"
+                      :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null">
+                      {{ deletingAnimalCode === animal.codice_animale ? 'Eliminazione...' : 'Elimina' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <form class="action-form" @submit.prevent="addAnimal">
           <label>
             Nome
@@ -336,51 +338,53 @@
 
       <section class="card">
         <h2>Orario dei pasti</h2>
-        <table class="meal-schedule">
-          <thead>
-            <tr>
-              <th>Pasti</th>
-              <th v-for="meal in mealsProgram" :key="meal.codice">
-                <input
-                  v-model="meal.nome_pasto"
-                  class="meal-name-input"
-                  aria-label="Nome del pasto"
-                />
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Orari</th>
-              <td v-for="meal in mealsProgram" :key="meal.codice">
-                <input
-                  v-model="meal.orario"
-                  type="time"
-                  class="meal-time-input"
-                  :aria-label="`Orario ${meal.nome_pasto}`"
-                />
-                <div class="action-button-group">
-                  <button
-                    class="action-button"
-                    type="button"
-                    @click="updateMeal(meal)"
-                    :disabled="updatingMealCode !== null || deletingMealCode !== null"
-                  >
-                    {{ updatingMealCode === meal.codice ? 'Salvataggio...' : 'Salva' }}
-                  </button>
-                  <button
-                    class="action-button action-button--danger"
-                    type="button"
-                    @click="deleteMeal(meal)"
-                    :disabled="updatingMealCode !== null || deletingMealCode !== null"
-                  >
-                    {{ deletingMealCode === meal.codice ? 'Eliminazione...' : 'Elimina' }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="table-scroll">
+          <table class="meal-schedule">
+            <thead>
+              <tr>
+                <th>Pasti</th>
+                <th v-for="meal in mealsProgram" :key="meal.codice">
+                  <input
+                    v-model="meal.nome_pasto"
+                    class="meal-name-input"
+                    aria-label="Nome del pasto"
+                  />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Orari</th>
+                <td v-for="meal in mealsProgram" :key="meal.codice">
+                  <input
+                    v-model="meal.orario"
+                    type="time"
+                    class="meal-time-input"
+                    :aria-label="`Orario ${meal.nome_pasto}`"
+                  />
+                  <div class="action-button-group">
+                    <button
+                      class="action-button"
+                      type="button"
+                      @click="updateMeal(meal)"
+                      :disabled="updatingMealCode !== null || deletingMealCode !== null"
+                    >
+                      {{ updatingMealCode === meal.codice ? 'Salvataggio...' : 'Salva' }}
+                    </button>
+                    <button
+                      class="action-button action-button--danger"
+                      type="button"
+                      @click="deleteMeal(meal)"
+                      :disabled="updatingMealCode !== null || deletingMealCode !== null"
+                    >
+                      {{ deletingMealCode === meal.codice ? 'Eliminazione...' : 'Elimina' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <form class="action-form" @submit.prevent="addMeal">
           <label>
             Nome del pasto
