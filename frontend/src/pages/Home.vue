@@ -9,8 +9,8 @@ import { RouterLink } from 'vue-router';
         <p class="home-eyebrow">Gestione del safari</p>
         <h1 id="home-title">Benvenuto in UniSafari</h1>
         <p class="home-description">
-          Un unico posto per organizzare recinti, distributori automatici
-          e attività quotidiane del parco.
+          La piattaforma per gestire gli spazi del parco e pianificare
+          le attività quotidiane del safari.
         </p>
         <RouterLink class="home-cta" to="/login">
           Accedi al gestionale
