@@ -50,6 +50,8 @@ export interface CalendarEvent{
     titolo: string
     data_ora: string
     tipo: string
+    recinto_codice: number | null
+    distributore_codice: number | null
     nota_aggiuntiva: string | null
     nome_recinto: string | null
     nome_distributore: string | null 

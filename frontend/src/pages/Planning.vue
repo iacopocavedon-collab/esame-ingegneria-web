@@ -13,6 +13,15 @@
         return `${y}-${m}-${d}`;
     }
 
+    function toDateTimeLocal(value: string): string {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime()))
+            return '';
+
+        const pad = (part: number) => String(part).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
     export default defineComponent({
         data() {
             const now = new Date();
@@ -26,6 +35,8 @@
                 loading: false, // per caricamento
                 error: '' as string, // in caso di errore
                 deletingEventCode: null as number | null,
+                editingEventCode: null as number | null,
+                submittingEvent: false,
                 eventActionError: '',
 
                 showForm: false, // verifica che il form sia attivo oppure disattivato
@@ -165,12 +176,48 @@
                 }
             },
             toggleForm() {
-                this.showForm = !this.showForm
-                if(this.showForm) {
+                if (this.showForm) {
+                    this.showForm = false
+                    this.editingEventCode = null
+                    this.resetEventForm()
+                } else {
+                    this.showForm = true
+                    this.editingEventCode = null
+                    this.eventActionError = ''
+                    this.resetEventForm()
                     this.newEvent.data_ora = `${this.selectedDateKey}T09:00`
                 }
             },
+            resetEventForm() {
+                this.newEvent = {
+                    titolo: '',
+                    data_ora: '',
+                    tipo: '',
+                    recinto_codice: null,
+                    distributore_codice: null,
+                    nota_aggiuntiva: ''
+                }
+            },
+            startEditingEvent(event: CalendarEvent) {
+                this.editingEventCode = event.codice
+                this.eventActionError = ''
+                this.newEvent = {
+                    titolo: event.titolo,
+                    data_ora: toDateTimeLocal(event.data_ora),
+                    tipo: event.tipo,
+                    recinto_codice: event.recinto_codice,
+                    distributore_codice: event.distributore_codice,
+                    nota_aggiuntiva: event.nota_aggiuntiva ?? ''
+                }
+                this.showForm = true
+            },
             async submitEvent() {
+                if (this.submittingEvent || this.deletingEventCode !== null) return
+
+                const editingCode = this.editingEventCode
+                const editedDateKey = editingCode === null
+                    ? null
+                    : toDateKey(new Date(this.newEvent.data_ora))
                 const payload = {
                     titolo: this.newEvent.titolo,
                     data_ora: this.newEvent.data_ora.replace('T', ' ') + ':00',
@@ -180,26 +227,40 @@
                     nota_aggiuntiva: this.newEvent.nota_aggiuntiva.trim() || null // stringa vuota --> null
                 }
 
+                this.eventActionError = ''
+                this.submittingEvent = true
                 try{
-                    await http.post('/api/events', payload)
-                    this.newEvent = {
-                        titolo: '',
-                        data_ora: '',
-                        tipo: '',
-                        recinto_codice: null,
-                        distributore_codice: null,
-                        nota_aggiuntiva: ''
-                    } 
+                    if (editingCode !== null) {
+                        await http.put('/api/events', { codice: editingCode, ...payload })
+                    } else {
+                        await http.post('/api/events', payload)
+                    }
+
+                    this.showForm = false
+                    this.editingEventCode = null
+                    this.resetEventForm()
 
                     if (!(await this.fetchEvents())) {
-                        this.error = 'Evento creato, ma non è stato possibile aggiornare il calendario.'
+                        this.eventActionError = editingCode !== null
+                            ? 'Evento aggiornato, ma non è stato possibile aggiornare il calendario.'
+                            : 'Evento creato, ma non è stato possibile aggiornare il calendario.'
                         return
                     }
 
-                    console.log('Payload pronto per CreateEvent: ', payload)
-                    this.showForm = false
+                    if (editedDateKey !== null) {
+                        this.selectedDateKey = editedDateKey
+                        const [year, month] = editedDateKey.split('-').map(Number)
+                        if (year && month) {
+                            this.currentYear = year
+                            this.currentMonth = month - 1
+                        }
+                    }
                 } catch {
-                    this.error = "Errore nella crezione dell'evento"
+                    this.eventActionError = editingCode !== null
+                        ? "Impossibile aggiornare l'evento."
+                        : "Impossibile creare l'evento."
+                } finally {
+                    this.submittingEvent = false
                 }
             },
             async deleteEvent(event: CalendarEvent) {
@@ -211,6 +272,11 @@
 
                 try {
                     await http.delete('/api/events', { data: { codice: event.codice } })
+                    if (this.editingEventCode === event.codice) {
+                        this.editingEventCode = null
+                        this.showForm = false
+                        this.resetEventForm()
+                    }
                     this.events = this.events.filter((item) => item.codice !== event.codice)
 
                     if (!(await this.fetchEvents())) {
@@ -289,6 +355,7 @@
                     type="button"
                     class="add-btn"
                     @click="toggleForm"
+                    :disabled="submittingEvent"
                     :aria-label="showForm ? 'Chiudi form' : 'Aggiungi evento'"
                 >
                     {{ showForm ? 'x' : '+' }}
@@ -296,6 +363,7 @@
             </div>
             
             <form v-if="showForm" class="event-form" @submit.prevent="submitEvent">
+                <h4>{{ editingEventCode !== null ? 'Modifica evento' : 'Nuovo evento' }}</h4>
                 <p v-if="optionsError" class="status-msg error" role="alert">
                     {{ optionsError }}
                 </p>
@@ -341,9 +409,23 @@
                     <textarea v-model="newEvent.nota_aggiuntiva" rows="2"></textarea>
                 </label>
 
-                <button type="submit" class="submit-btn action-button" :disabled="deletingEventCode !== null">
-                    Salva
-                </button>
+                <div class="action-button-group">
+                    <button
+                        type="submit"
+                        class="submit-btn action-button"
+                        :disabled="submittingEvent || deletingEventCode !== null"
+                    >
+                        {{ editingEventCode !== null ? 'Aggiorna' : 'Salva' }}
+                    </button>
+                    <button
+                        type="button"
+                        class="action-button"
+                        :disabled="submittingEvent"
+                        @click="toggleForm"
+                    >
+                        Annulla
+                    </button>
+                </div>
             </form>
 
             <p v-if="eventActionError" class="status-msg error" role="alert">
@@ -360,10 +442,18 @@
                     <p v-if="ev.nota_aggiuntiva" class="detail-note">{{ ev.nota_aggiuntiva }}</p>
                     <div class="action-button-group detail-item__actions">
                         <button
+                            class="action-button"
+                            type="button"
+                            @click="startEditingEvent(ev)"
+                            :disabled="deletingEventCode !== null || submittingEvent"
+                        >
+                            Modifica
+                        </button>
+                        <button
                             class="action-button action-button--danger"
                             type="button"
                             @click="deleteEvent(ev)"
-                            :disabled="deletingEventCode !== null"
+                            :disabled="deletingEventCode !== null || submittingEvent"
                         >
                             {{ deletingEventCode === ev.codice ? 'Eliminazione...' : 'Elimina' }}
                         </button>
