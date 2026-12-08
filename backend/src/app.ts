@@ -1,10 +1,11 @@
 import express, {type Express, type Request, type Response} from 'express';
 import cookieParser from 'cookie-parser';
-import authRouter from './routes/auth-router.ts'
-import dispencersRouter from './routes/dispencers-router.ts'
-import enclosuresRouter from './routes/enclosures-router.ts'
-import eventsRouter from './routes/events-router.ts'
+import authRouter from './routes/auth-router.js'
+import dispencersRouter from './routes/dispencers-router.js'
+import enclosuresRouter from './routes/enclosures-router.js'
+import eventsRouter from './routes/events-router.js'
 import userRouter from './routes/user-router.js'
+import sensorsRouter from './routes/sensors-router.js';
 
 const app: Express = express();
 const port: number = 3000;
@@ -18,6 +19,7 @@ app.use(userRouter);
 app.use(enclosuresRouter);
 app.use(dispencersRouter);
 app.use(eventsRouter);
+app.use(sensorsRouter);
 
 
 
