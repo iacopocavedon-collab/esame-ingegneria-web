@@ -6,10 +6,22 @@ const route = useRoute()
 </script>
 
 <template>
-  <div class="app-shell" :class="{ 'app-shell--login': route.path === '/login' }">
+  <div
+    class="app-shell"
+    :class="{
+      'app-shell--login': route.path === '/login',
+      'app-shell--home': route.path === '/'
+    }"
+  >
     <div class="layout app-layout">
       <AsideNav v-if="!route.meta.hideSidebar" />
-      <main class="content" :class="{ 'content--login': route.path === '/login' }">
+      <main
+        class="content"
+        :class="{
+          'content--login': route.path === '/login',
+          'content--home': route.path === '/'
+        }"
+      >
         <RouterView />
       </main>
     </div>
