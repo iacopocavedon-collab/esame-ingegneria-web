@@ -351,7 +351,7 @@
                         ({{ ev.nome_recinto || ev.nome_distributore }})
                     </span>
                     <p v-if="ev.nota_aggiuntiva" class="detail-note">{{ ev.nota_aggiuntiva }}</p>
-                    <div class="action-button-group">
+                    <div class="action-button-group detail-item__actions">
                         <button
                             class="action-button action-button--danger"
                             type="button"
