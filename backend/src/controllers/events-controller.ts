@@ -1,10 +1,10 @@
-import type { ResultSetHeader } from "mysql2";
+import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { connection } from "../utils/db.js";
 import { type Request, type Response } from "express";
 
 export const AllEvents = async(_req: Request,res: Response) => {
     try{
-        const [calendar] = await connection.execute(`SELECT e.codice, e.titolo, e.data_ora, e.tipo, e.nota_aggiuntiva, r.nome AS nome_recinto, 
+        const [calendar] = await connection.execute(`SELECT e.codice, e.titolo, e.data_ora, e.tipo, e.recinto_codice, e.distributore_codice, e.nota_aggiuntiva, r.nome AS nome_recinto, 
             d.nome AS nome_distributore FROM eventi e LEFT JOIN recinti r ON e.recinto_codice = r.codice LEFT JOIN distributori d 
             ON e.distributore_codice = d.codice ORDER BY e.data_ora ASC;`);
         const [nearEvents] = await connection.execute(`SELECT e.codice, DATE_FORMAT(e.data_ora, '%d/%m/%Y') AS data, TIME_FORMAT(e.data_ora, '%H:%i') AS ora,
@@ -41,16 +41,19 @@ export const UpdateEvent = async(req: Request,res: Response) => {
             res.status(400).json({ error: "dati non presenti" });
             return;
         }
-        const [result] = await connection.execute<ResultSetHeader>(`UPDATE eventi SET titolo = ?, data_ora = ?, tipo = ?, recinto_codice = ?, 
-            distributore_codice = ?, nota_aggiuntiva = ? WHERE codice = ?`, [titolo, data_ora, tipo, recinto_codice || null, distributore_codice || null, nota_aggiuntiva || null, codice]);
-            if (result.affectedRows === 0) {
+        const [existing] = await connection.execute<RowDataPacket[]>(
+            `SELECT codice FROM eventi WHERE codice = ?`,
+            [codice]
+        );
+        if (existing.length === 0) {
             res.status(404).json({ error: "evento non trovato" });
-        } else {
-            res.status(200).json({ message: "OK" });
+            return;
         }
 
-
-
+        await connection.execute<ResultSetHeader>(`UPDATE eventi SET titolo = ?, data_ora = ?, tipo = ?, recinto_codice = ?, 
+            distributore_codice = ?, nota_aggiuntiva = ? WHERE codice = ?`, 
+            [titolo, data_ora, tipo, recinto_codice || null, distributore_codice || null, nota_aggiuntiva || null, codice]);
+        res.status(200).json({message : "OK"});
     }catch(error){
         console.error(error, "DB");
         res.status(500).json({error: "Errore aggiornamento evento"});
