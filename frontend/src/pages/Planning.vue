@@ -181,6 +181,8 @@
                     this.editingEventCode = null
                     this.resetEventForm()
                 } else {
+                    if (this.selectedDateKey < this.todayKey) return
+
                     this.showForm = true
                     this.editingEventCode = null
                     this.eventActionError = ''
@@ -215,9 +217,18 @@
                 if (this.submittingEvent || this.deletingEventCode !== null) return
 
                 const editingCode = this.editingEventCode
+                const requestedDate = new Date(this.newEvent.data_ora)
+                if (
+                    editingCode === null &&
+                    (Number.isNaN(requestedDate.getTime()) || toDateKey(requestedDate) < this.todayKey)
+                ) {
+                    this.eventActionError = 'Inserisci una data valida non precedente a oggi.'
+                    return
+                }
+
                 const editedDateKey = editingCode === null
                     ? null
-                    : toDateKey(new Date(this.newEvent.data_ora))
+                    : toDateKey(requestedDate)
                 const payload = {
                     titolo: this.newEvent.titolo,
                     data_ora: this.newEvent.data_ora.replace('T', ' ') + ':00',
@@ -355,12 +366,21 @@
                     type="button"
                     class="add-btn"
                     @click="toggleForm"
-                    :disabled="submittingEvent"
-                    :aria-label="showForm ? 'Chiudi form' : 'Aggiungi evento'"
+                    :disabled="submittingEvent || (!showForm && selectedDateKey < todayKey)"
+                    :aria-label="
+                        showForm
+                            ? 'Chiudi form'
+                            : selectedDateKey < todayKey
+                                ? 'Non è possibile aggiungere eventi in date passate'
+                                : 'Aggiungi evento'
+                    "
                 >
                     {{ showForm ? 'x' : '+' }}
                 </button>
             </div>
+            <p v-if="!showForm && selectedDateKey < todayKey" class="status-msg">
+                Non è possibile aggiungere eventi in una data passata.
+            </p>
             
             <form v-if="showForm" class="event-form" @submit.prevent="submitEvent">
                 <h4>{{ editingEventCode !== null ? 'Modifica evento' : 'Nuovo evento' }}</h4>
@@ -375,7 +395,12 @@
 
                 <label>
                     Data e Ora
-                    <input type="datetime-local" v-model="newEvent.data_ora" required />
+                    <input
+                        type="datetime-local"
+                        v-model="newEvent.data_ora"
+                        :min="editingEventCode === null ? todayKey + 'T00:00' : undefined"
+                        required
+                    />
                 </label>
 
                 <label>

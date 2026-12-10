@@ -268,7 +268,7 @@
       <section class="card">
         <h2>{{ enclosureName || 'Animali' }}</h2>
         <div class="table-scroll">
-          <table class="animal-table">
+          <table class="animal-table mobile-card-table">
             <thead>
               <tr>
                 <th>Nome</th>
@@ -280,18 +280,22 @@
             <tbody>
               <tr v-for="animal in animals" :key="animal.codice_animale ?? animal.codice">
                 <td>
+                  <span class="mobile-cell-label">Nome</span>
                   <input v-model="animal.nome_animale" aria-label="Nome animale"
                     :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
                 </td>
                 <td>
+                  <span class="mobile-cell-label">Specie</span>
                   <input v-model="animal.specie" aria-label="Specie animale"
                     :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
                 </td>
                 <td>
+                  <span class="mobile-cell-label">Peso</span>
                   <input v-model.number="animal.peso" type="number" min="0" step="any" aria-label="Peso animale"
                     :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null" />
                 </td>
-                <td>
+                <td class="mobile-card-table__actions">
+                  <span class="mobile-cell-label">Azioni</span>
                   <div class="action-button-group animal-actions">
                     <button class="action-button" type="button" @click="updateAnimal(animal)"
                       :disabled="animal.codice_animale === null || savingAnimal || updatingAnimalCode !== null || deletingAnimalCode !== null">
@@ -356,6 +360,7 @@
               <tr>
                 <th scope="row">Orari</th>
                 <td v-for="meal in mealsProgram" :key="meal.codice">
+                  <span class="mobile-cell-label">{{ meal.nome_pasto || 'Pasto' }}</span>
                   <input
                     v-model="meal.orario"
                     type="time"

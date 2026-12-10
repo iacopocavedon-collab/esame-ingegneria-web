@@ -109,7 +109,7 @@
         <section class="card sensors-card">
             <h2>Sensori e Diagnostica Hardware</h2>
             <div class="table-scroll">
-                <table class="sensor-table">
+                <table class="sensor-table mobile-card-table">
                     <thead>
                         <tr>
                             <th>Sensore</th>
@@ -120,10 +120,22 @@
                     </thead>
                     <tbody>
                         <tr v-for="sensor in sensors" :key="sensor.sigla">
-                            <td><strong>{{ sensor.nome }}</strong></td>
-                            <td>{{ sensor.tipo }} ({{ sensor.sigla }})</td>
-                            <td>{{ sensor.valore }} {{ sensor.unita_misura }}</td>
-                            <td>{{ sensor.stato }}</td>
+                            <td>
+                                <span class="mobile-cell-label">Sensore</span>
+                                <strong>{{ sensor.nome }}</strong>
+                            </td>
+                            <td>
+                                <span class="mobile-cell-label">Tipo / Codice</span>
+                                {{ sensor.tipo }} ({{ sensor.sigla }})
+                            </td>
+                            <td>
+                                <span class="mobile-cell-label">Valore rilevato</span>
+                                {{ sensor.valore }} {{ sensor.unita_misura }}
+                            </td>
+                            <td>
+                                <span class="mobile-cell-label">Stato</span>
+                                {{ sensor.stato }}
+                            </td>
                         </tr>
                     </tbody>
                 </table>

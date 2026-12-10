@@ -66,7 +66,7 @@ export interface CalendarCell{
     events: CalendarEvent[] //lista degli eventi che cadono in quel giorno --> può essere vuota
 }
 
-export type UserRole = 'guardiano' | 'amministratore' | 'tecnico';
+export type UserRole = 'guardiano' | 'amministratore' | 'tecnico' | 'veterinario';
 
 export interface AuthUser{
     email: string
@@ -81,10 +81,6 @@ export interface UserProfile {
     cognome: string
     telefono: string | null
     ruolo: string
-}
-
-export interface UserSecuritySettings {
-    two_factor_attivo: boolean
 }
 
 export interface UserNotificationSettings {

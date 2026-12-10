@@ -6,10 +6,13 @@ import { getUsers, createUser, updateUserRole, deleteUser } from '../services/us
 import type { CreateManagedUser, ManageUser, UserRole } from '../types'
 import { useAuthStore } from '../stores/auth'
 
+type NewUserForm = Omit<CreateManagedUser, 'ruolo'> & { ruolo: UserRole | '' }
+
 function isUserRole(value: string): value is UserRole {
     return value === 'guardiano' ||
         value === 'tecnico' ||
-        value === 'amministratore'
+        value === 'amministratore' ||
+        value === 'veterinario'
 }
 
 export default defineComponent({
@@ -26,8 +29,8 @@ export default defineComponent({
                 cognome: '',
                 telefono: '',
                 password: '',
-                ruolo: 'guardiano',
-            } as CreateManagedUser,
+                ruolo: '',
+            } as NewUserForm,
             creatingUser: false,
             createError: '',
             createSuccess: '',
@@ -60,10 +63,16 @@ export default defineComponent({
         async submitNewUser() {
             this.createError = ''
             this.createSuccess = ''
+            const ruolo = this.newUser.ruolo
+            if (!isUserRole(ruolo)) {
+                this.createError = 'Seleziona un ruolo.'
+                return
+            }
+
             this.creatingUser = true
 
             try {
-                await createUser(this.newUser)
+                await createUser({ ...this.newUser, ruolo })
 
                 this.newUser = {
                     email: '',
@@ -72,7 +81,7 @@ export default defineComponent({
                     cognome: '',
                     telefono: '',
                     password: '',
-                    ruolo: 'guardiano',
+                    ruolo: '',
                 }
 
                 try {
@@ -146,64 +155,6 @@ export default defineComponent({
 <template>
   <main>
     <h1>Gestione utenti</h1>
-    <p v-if="loading">Caricamento utenti...</p>
-    <p v-else-if="errorMessage" role="alert">{{ errorMessage }}</p>
-    
-    <div v-else-if="users.length" class="table-scroll">
-      <table class="users-table">
-        <thead>
-          <tr>
-            <th>Nome</th>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Telefono</th>
-            <th>Ruolo</th>
-            <th>Azioni</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="user in users" :key="user.email">
-            <td>{{ user.nome }} {{ user.cognome }}</td>
-            <td>{{ user.username }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.telefono ?? '—' }}</td>
-            <td>
-                <select
-                    :value="user.ruolo"
-                    :disabled="user.email === authStore.user?.email || updatingEmail === user.email"
-                    :aria-label="`Ruolo di ${user.username}`"
-                    @change="changeUserRole(user, $event)"
-                >
-                    <option value="guardiano">Guardiano</option>
-                    <option value="tecnico">Tecnico</option>
-                    <option value="amministratore">Amministratore</option>
-                </select>
-                <small v-if="user.email === authStore.user?.email">Il tuo ruolo non è modificabile</small>
-            </td>
-            <td>
-                <button
-                    class="action-button action-button--danger"
-                    type="button"
-                    :disabled="
-                    user.email === authStore.user?.email ||
-                    deletingEmail === user.email ||
-                    updatingEmail === user.email
-                    "
-                    @click="removeUser(user)"
-                >
-                    {{ deletingEmail === user.email ? 'Eliminazione...' : 'Elimina' }}
-                </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p v-else>Nessun utente trovato.</p>
-    <p v-if="deleteError" role="alert">{{ deleteError }}</p>
-    <p v-if="deleteSuccess" role="status">{{ deleteSuccess }}</p>
-    <p v-if="roleUpdateError" role="alert">{{ roleUpdateError }}</p>
-
     <details class="user-form-panel">
       <summary>Nuovo utente</summary>
       <form class="action-form" @submit.prevent="submitNewUser">
@@ -240,9 +191,11 @@ export default defineComponent({
         <label>
           Ruolo
           <select v-model="newUser.ruolo" required>
+            <option disabled value="">Seleziona un ruolo</option>
             <option value="guardiano">Guardiano</option>
             <option value="tecnico">Tecnico</option>
             <option value="amministratore">Amministratore</option>
+            <option value="veterinario">Veterinario</option>
           </select>
         </label>
 
@@ -254,5 +207,78 @@ export default defineComponent({
         <p v-if="createSuccess" role="status">{{ createSuccess }}</p>
       </form>
     </details>
+
+    <p v-if="loading">Caricamento utenti...</p>
+    <p v-else-if="errorMessage" role="alert">{{ errorMessage }}</p>
+    
+    <div v-else-if="users.length" class="table-scroll">
+      <table class="users-table mobile-card-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Telefono</th>
+            <th>Ruolo</th>
+            <th>Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="user in users" :key="user.email">
+            <td>
+              <span class="mobile-cell-label">Nome</span>
+              {{ user.nome }} {{ user.cognome }}
+            </td>
+            <td>
+              <span class="mobile-cell-label">Username</span>
+              {{ user.username }}
+            </td>
+            <td>
+              <span class="mobile-cell-label">Email</span>
+              {{ user.email }}
+            </td>
+            <td>
+              <span class="mobile-cell-label">Telefono</span>
+              {{ user.telefono ?? '—' }}
+            </td>
+            <td>
+                <span class="mobile-cell-label">Ruolo</span>
+                <select
+                    :value="user.ruolo"
+                    :disabled="user.email === authStore.user?.email || updatingEmail === user.email"
+                    :aria-label="`Ruolo di ${user.username}`"
+                    @change="changeUserRole(user, $event)"
+                >
+                    <option value="guardiano">Guardiano</option>
+                    <option value="tecnico">Tecnico</option>
+                    <option value="amministratore">Amministratore</option>
+                    <option value="veterinario">Veterinario</option>
+                </select>
+                <small v-if="user.email === authStore.user?.email">Il tuo ruolo non è modificabile</small>
+            </td>
+            <td class="mobile-card-table__actions">
+                <span class="mobile-cell-label">Azioni</span>
+                <button
+                    class="action-button action-button--danger"
+                    type="button"
+                    :disabled="
+                    user.email === authStore.user?.email ||
+                    deletingEmail === user.email ||
+                    updatingEmail === user.email
+                    "
+                    @click="removeUser(user)"
+                >
+                    {{ deletingEmail === user.email ? 'Eliminazione...' : 'Elimina' }}
+                </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p v-else>Nessun utente trovato.</p>
+    <p v-if="deleteError" role="alert">{{ deleteError }}</p>
+    <p v-if="deleteSuccess" role="status">{{ deleteSuccess }}</p>
+    <p v-if="roleUpdateError" role="alert">{{ roleUpdateError }}</p>
   </main>
 </template>

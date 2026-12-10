@@ -177,6 +177,10 @@ table {
   min-width: 760px;
 }
 
+.mobile-cell-label {
+  display: none;
+}
+
 th,
 td {
   padding: 10px 12px;
@@ -209,6 +213,10 @@ footer {
   text-align: center;
 }
 
+.footer--with-sidebar {
+  margin-left: 250px;
+}
+
 .footer--login {
   color: var(--color-light);
 }
@@ -233,6 +241,10 @@ footer {
 .app-layout {
   flex: 1;
   min-height: 0;
+}
+
+.app-layout--with-sidebar {
+  padding-left: 250px;
 }
 
 .app-layout > .sidebar {
@@ -263,16 +275,20 @@ footer {
 }
 
 .sidebar {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 1;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
   display: flex;
   flex: 0 0 250px;
   flex-direction: column;
   gap: 20px;
+  width: 250px;
   height: 100vh;
   min-height: 0;
   padding: 24px 16px;
+  overflow-y: auto;
   background: var(--color-dark);
   color: var(--color-light);
 }
@@ -302,30 +318,6 @@ footer {
 
 .sidebar-menu-toggle {
   display: none;
-}
-
-.sidebar-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: auto;
-}
-
-.sidebar-actions .logout-btn {
-  border-color: #C62828;
-  background: #C62828;
-  color: #fff;
-}
-
-.sidebar-actions .logout-btn:hover {
-  border-color: #A12622;
-  background: #A12622;
-}
-
-.sidebar-actions .logout-error {
-  color: var(--color-light);
-  font-size: 0.82rem;
-  text-align: center;
 }
 
 .sidebar nav {
@@ -588,7 +580,7 @@ footer {
 
 .treemap .zebre {
   grid-area: zebre;
-  background: rgba(188, 108, 37, 0.2);
+  background: rgba(188, 108, 37, 0.45);
   color: var(--color-dark);
 }
 
@@ -1115,8 +1107,13 @@ footer {
   background: var(--color-accent);
 }
 
-.add-btn:hover,
-.submit-btn:hover {
+.add-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.add-btn:hover:not(:disabled),
+.submit-btn:hover:not(:disabled) {
   background: var(--color-accent);
   opacity: 0.92;
   transform: translateY(-1px);
@@ -1357,10 +1354,33 @@ footer {
   overflow-wrap: anywhere;
 }
 
-.profile-page .profile-password {
-  margin-top: 32px;
-  padding-top: 24px;
+.profile-page .profile-logout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--border-soft);
+}
+
+.profile-page .profile-logout .profile-error {
+  margin: 0;
+}
+
+.profile-page .profile-logout-btn {
+  border-color: #C62828;
+  background: #C62828;
+  color: #fff;
+}
+
+.profile-page .profile-logout-btn:hover:not(:disabled) {
+  border-color: #A12622;
+  background: #A12622;
+}
+
+.profile-page .profile-password {
+  margin-top: 0;
 }
 
 .profile-page .profile-password h3 {
@@ -1377,10 +1397,6 @@ footer {
   padding: 10px 0;
   border-bottom: 1px solid var(--border-soft);
   cursor: pointer;
-}
-
-.profile-page #panel-security .profile-switch {
-  border-bottom: 0;
 }
 
 .profile-page .profile-switch-control {
@@ -1455,13 +1471,6 @@ footer {
   opacity: 0.65;
 }
 
-.profile-page .profile-switch-status {
-  min-width: 82px;
-  color: rgba(40, 54, 24, 0.75);
-  font-size: 0.9rem;
-  text-align: right;
-}
-
 .profile-page .profile-error {
   margin-top: 10px;
   color: #a12622;
@@ -1502,12 +1511,175 @@ footer {
   }
 
   .sidebar {
-    position: static;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: 0;
     flex: 0 0 auto;
+    width: 100%;
     height: auto;
+    max-height: 100vh;
     min-height: 0;
     gap: 12px;
     padding: 16px;
+  }
+
+  .app-layout--with-sidebar {
+    padding-left: 0;
+  }
+
+  .app-layout--with-sidebar > .content {
+    margin-top: 84px;
+  }
+
+  .footer--with-sidebar {
+    margin-left: 0;
+  }
+
+  .table-scroll {
+    overflow: visible;
+    overscroll-behavior-x: auto;
+  }
+
+  .mobile-card-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    border-spacing: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .mobile-card-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .mobile-card-table tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .mobile-card-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+    border: 1.5px solid var(--color-dark);
+    border-radius: 12px;
+    background: rgba(40, 54, 24, 0.04);
+    box-shadow: var(--shadow-card);
+  }
+
+  .mobile-card-table tbody td {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-card-table .mobile-cell-label {
+    display: block;
+    color: var(--color-dark);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .mobile-card-table .mobile-card-table__actions {
+    grid-column: 1 / -1;
+  }
+
+  .mobile-card-table__actions .action-button-group {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .mobile-card-table__actions .action-button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px;
+    font-size: 0.88rem;
+  }
+
+  .meal-schedule {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    border-spacing: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .meal-schedule thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .meal-schedule tbody,
+  .meal-schedule tbody tr {
+    display: grid;
+    gap: 12px;
+  }
+
+  .meal-schedule tbody tr > th {
+    display: none;
+  }
+
+  .meal-schedule tbody td {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border: 1.5px solid var(--color-dark);
+    border-radius: 12px;
+    background: rgba(40, 54, 24, 0.04);
+  }
+
+  .meal-schedule .mobile-cell-label {
+    display: block;
+    color: var(--color-dark);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .meal-schedule .meal-time-input {
+    width: 100%;
+  }
+
+  .meal-schedule .action-button-group {
+    justify-content: flex-start;
+    margin-top: 4px;
+  }
+
+  .meal-schedule .action-button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px;
+    font-size: 0.88rem;
   }
 
   .sidebar-header {
@@ -1550,19 +1722,13 @@ footer {
     width: 100%;
   }
 
-  .sidebar nav.is-collapsed,
-  .sidebar-actions.is-collapsed {
+  .sidebar nav.is-collapsed {
     display: none;
   }
 
   .sidebar nav a {
     flex: 0 0 auto;
     width: 100%;
-  }
-
-  .sidebar-actions {
-    width: 100%;
-    margin-top: 0;
   }
 
   .user-form-panel .action-form {
@@ -1577,17 +1743,6 @@ footer {
 
   .content {
     padding: 16px;
-  }
-
-  .meal-schedule {
-    width: max-content;
-    min-width: 100%;
-    table-layout: auto;
-  }
-
-  .meal-schedule th:not(:first-child),
-  .meal-schedule td {
-    min-width: 250px;
   }
 
   .dispencers {
@@ -1665,10 +1820,6 @@ footer {
   .profile-page .profile-panel {
     min-height: 320px;
     padding: 20px 16px;
-  }
-
-  .profile-page .profile-switch-status {
-    display: none;
   }
 
   .sidebar nav {

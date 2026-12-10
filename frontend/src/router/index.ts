@@ -53,7 +53,7 @@ router.beforeEach(async (to) => {
     } catch (error) {
       if (axios.isAxiosError(error) && error.response?.status === 401) {
         auth.clearSession()
-        return { path: '/login', query: { redirect: to.fullPath } }
+        return { path: '/login' }
       }
       throw error
     }

@@ -1,21 +1,20 @@
 <script lang="ts">
 import axios from 'axios'
 import { defineComponent } from 'vue'
-import { getMyProfile, updateMyProfile, getMySecurity, updateMySecurity, getMyNotifications, updateMyNotifications, updateMyPassword } from '../services/user'
-import type { UserSecuritySettings, UserProfile, UserNotificationSettings } from '../types'
+import { getMyProfile, updateMyProfile, getMyNotifications, updateMyNotifications, updateMyPassword } from '../services/user'
+import type { UserProfile, UserNotificationSettings } from '../types'
+import { useAuthStore } from '../stores/auth'
 
 export default defineComponent({
     data() {
         return {
+            loggingOut: false,
+            logoutError: '',
             profile: null as UserProfile | null,
             errorMessage: '',
             saveError: '',
             saveSuccess: '',
             saving: false,
-
-            securitySettings: null as UserSecuritySettings | null,
-            securityError: '',
-            savingSecurity: false,
 
             notifications: null as UserNotificationSettings | null,
             notificationsError: '',
@@ -31,7 +30,26 @@ export default defineComponent({
             activeTab: 'information' as 'information' | 'security' | 'notifications',
         }
     },
+    setup() {
+        const auth = useAuthStore()
+        return { auth }
+    },
     methods: {
+        async logout() {
+            if (this.loggingOut) return
+
+            this.loggingOut = true
+            this.logoutError = ''
+
+            try {
+                await this.auth.logout()
+            } catch {
+                this.logoutError = 'Logout non completato dal server; sessione locale chiusa.'
+            } finally {
+                this.loggingOut = false
+                await this.$router.replace('/login')
+            }
+        },
         async saveProfile() {
             if (!this.profile) return
 
@@ -50,22 +68,6 @@ export default defineComponent({
                 this.saveError = 'Impossibile aggiornare il profilo.'
             } finally {
                 this.saving = false
-            }
-        },
-        async toggleTwoFactor() {
-            if (!this.securitySettings || this.savingSecurity) return
-
-            const nextValue = !this.securitySettings.two_factor_attivo
-            this.savingSecurity = true
-            this.securityError = ''
-
-            try {
-                await updateMySecurity(nextValue)
-                this.securitySettings.two_factor_attivo = nextValue
-            } catch {
-                this.securityError = 'Impossibile aggiornare le impostazioni di sicurezza.'
-            } finally {
-                this.savingSecurity = false
             }
         },
         async saveNotifications() {
@@ -114,12 +116,6 @@ export default defineComponent({
             this.profile = await getMyProfile()
         } catch {
             this.errorMessage = 'Impossibile caricare il profilo.'
-        }
-
-        try {
-            this.securitySettings = await getMySecurity()
-        } catch {
-            this.securityError = 'Impossibile caricare le impostazioni di sicurezza.'
         }
 
         try {
@@ -215,6 +211,18 @@ export default defineComponent({
                             <dd>{{ profile.ruolo }}</dd>
                         </div>
                     </dl>
+
+                    <div class="profile-logout">
+                        <p v-if="logoutError" class="profile-error" role="alert">{{ logoutError }}</p>
+                        <button
+                            class="action-button profile-logout-btn"
+                            type="button"
+                            :disabled="loggingOut"
+                            @click="logout"
+                        >
+                            {{ loggingOut ? 'Uscita...' : 'Logout' }}
+                        </button>
+                    </div>
                 </div>
 
                 <div
@@ -223,27 +231,6 @@ export default defineComponent({
                     class="profile-tab-panel"
                 >
                     <h2>Sicurezza</h2>
-                    <p v-if="securityError" class="profile-error" role="alert">{{ securityError }}</p>
-                    <label v-if="securitySettings" class="profile-switch">
-                        <span>Autenticazione a due fattori</span>
-                        <span class="profile-switch-control">
-                            <input
-                                class="profile-switch-input"
-                                type="checkbox"
-                                :checked="securitySettings.two_factor_attivo"
-                                :disabled="savingSecurity"
-                                @change="toggleTwoFactor"
-                            />
-                            <span class="profile-switch-track" aria-hidden="true"></span>
-                        </span>
-                        <span class="profile-switch-status">
-                            {{ savingSecurity ? 'Aggiornamento...' : securitySettings.two_factor_attivo ? 'Attiva' : 'Disattivata' }}
-                        </span>
-                    </label>
-                    <p v-else-if="!securityError" class="profile-loading">
-                        Caricamento impostazioni di sicurezza...
-                    </p>
-
                     <div class="profile-password">
                         <h3>Cambia password</h3>
                         <form class="profile-form" @submit.prevent="changePassword">

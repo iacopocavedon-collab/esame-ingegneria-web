@@ -13,7 +13,10 @@ const route = useRoute()
       'app-shell--home': route.path === '/'
     }"
   >
-    <div class="layout app-layout">
+    <div
+      class="layout app-layout"
+      :class="{ 'app-layout--with-sidebar': !route.meta.hideSidebar }"
+    >
       <AsideNav v-if="!route.meta.hideSidebar" />
       <main
         class="content"
@@ -26,7 +29,12 @@ const route = useRoute()
       </main>
     </div>
 
-    <footer :class="{ 'footer--login': route.path === '/login' }">
+    <footer
+      :class="{
+        'footer--login': route.path === '/login',
+        'footer--with-sidebar': !route.meta.hideSidebar
+      }"
+    >
       <p>Esame Ingegneria dei Sistemi Web - Catellani Pietro - Iacopo Cavedon - 2026/2027</p>
     </footer>
   </div>

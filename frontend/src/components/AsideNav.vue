@@ -5,8 +5,6 @@ import { useAuthStore } from '@/stores/auth';
 export default defineComponent({
     data() {
         return {
-            logoutError: '',
-            loggingOut: false,
             menuOpen: false
         }
     },
@@ -17,21 +15,6 @@ export default defineComponent({
     methods: {
         closeMenu() {
             this.menuOpen = false
-        },
-        async logout() {
-            if (this.loggingOut) return
-
-            this.loggingOut = true
-            this.logoutError = ''
-
-            try {
-                await this.auth.logout()
-            } catch {
-                this.logoutError = 'Logout non completato dal server; sessione locale chiusa.'
-            } finally {
-                this.loggingOut = false
-                await this.$router.replace('/login')
-            }
         }
     }
 })
@@ -48,7 +31,7 @@ export default defineComponent({
             <button
                 type="button"
                 class="sidebar-menu-toggle"
-                aria-controls="sidebar-navigation sidebar-actions"
+                aria-controls="sidebar-navigation"
                 :aria-expanded="menuOpen"
                 :aria-label="menuOpen ? 'Chiudi il menu di navigazione' : 'Apri il menu di navigazione'"
                 @click="menuOpen = !menuOpen"
@@ -71,17 +54,5 @@ export default defineComponent({
                 Gestione utenti
             </RouterLink>
         </nav>
-        <div id="sidebar-actions" class="sidebar-actions" :class="{ 'is-collapsed': !menuOpen }">
-            <p v-if="logoutError" class="logout-error" role="alert">{{ logoutError }}</p>
-            <button
-                v-if="auth.user"
-                type="button"
-                class="logout-btn"
-                :disabled="loggingOut"
-                @click="logout"
-            >
-                {{ loggingOut ? 'Uscita...' : 'Logout' }}
-            </button>
-        </div>
     </aside>
 </template>

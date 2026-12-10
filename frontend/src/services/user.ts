@@ -1,4 +1,4 @@
-import type { UserProfile, UserSecuritySettings, UserNotificationSettings, ManageUser, CreateManagedUser, UserRole } from "../types";
+import type { UserProfile, UserNotificationSettings, ManageUser, CreateManagedUser, UserRole } from "../types";
 import { http } from "./http"
 
 export async function getMyProfile(): Promise<UserProfile> {
@@ -8,15 +8,6 @@ export async function getMyProfile(): Promise<UserProfile> {
 
 export async function updateMyProfile(profile: Pick<UserProfile, 'nome' | 'cognome' | 'telefono'>): Promise<void> {
     await http.put('/api/user/me', profile)
-}
-
-export async function getMySecurity(): Promise<UserSecuritySettings> {
-    const { data } = await http.get<UserSecuritySettings>('/api/user/me/security')
-    return data
-}
-
-export async function updateMySecurity(two_factor_attivo: boolean): Promise<void> {
-    await http.put('/api/user/me/security', { two_factor_attivo })
 }
 
 export async function getMyNotifications(): Promise<UserNotificationSettings> {
