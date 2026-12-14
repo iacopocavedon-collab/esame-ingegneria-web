@@ -16,10 +16,6 @@ interface UtenteInfoRow extends RowDataPacket {
     ruolo: string;
 }
 
-interface UtenteTwoFactorRow extends RowDataPacket {
-    two_factor_attivo: number;
-
-}
 
 interface UtentePasswordRow extends RowDataPacket {
     password: string;
@@ -96,14 +92,7 @@ export const getMySecurity = async (req: Request, res: Response) => { // trova i
             res.status(401).json({ error: "Autenticazione richiesta" });
             return;
         }
-        const [rows] = await connection.execute<UtenteTwoFactorRow[]>(`SELECT two_factor_attivo 
-                FROM utente WHERE email = ?`, [currentUser.email]);
-        const userRow = rows[0];
-        if (!userRow) {
-            res.status(404).json({ error: "utente non trovato" });
-        } else {
-            res.status(200).json({ two_factor_attivo: Boolean(userRow.two_factor_attivo) });
-        }
+        res.status(200).json({message : "OK"});
     } catch (error) {
         console.error(error, "DB");
         res.status(500).json({ error: "Errore recupero impostazione di sicurezza" });
@@ -123,11 +112,8 @@ export const updateMySecurity = async (req: Request, res: Response) => { // aggi
             res.status(401).json({ error: "Autenticazione richiesta" });
             return;
         }
-        if (typeof req.body.two_factor_attivo === "boolean") {
-            await connection.execute<ResultSetHeader>(`UPDATE utente SET two_factor_attivo = ? 
-                    WHERE email = ?`, [req.body.two_factor_attivo, currentUser.email]);
-            res.status(200).json({ message: "2FA aggiornata" });
-        } else if (req.body.oldPassword && req.body.newPassword) {
+        
+        if (req.body.oldPassword && req.body.newPassword) {
             const { oldPassword, newPassword } = req.body;
             const [rows] = await connection.execute<UtentePasswordRow[]>(`SELECT password FROM utente WHERE email = ?`, [currentUser.email]);
             const userRow = rows[0];
@@ -222,7 +208,8 @@ export const getAllUser = async (req: Request, res: Response) => {
             res.status(403).json({ error: "Accesso negato" });
             return;
         }
-        const [rows] = await connection.execute<UtenteInfoRow[]>(`SELECT email, username, nome, cognome, telefono, ruolo FROM utente ORDER BY cognome, nome;`);
+        const [rows] = await connection.execute<UtenteInfoRow[]>(`SELECT email, username, nome, cognome, telefono, 
+            ruolo FROM utente ORDER BY cognome, nome;`);
         res.status(200).json(rows);
 
 
@@ -253,8 +240,8 @@ export const createUser = async (req: Request, res: Response) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
         await connection.execute<ResultSetHeader>(`INSERT INTO utente (email, username, nome, cognome, telefono, 
-                password, ruolo, two_factor_attivo, notif_recinti_email, notif_recinti_sms, 
-                notif_distributori_email, notif_distributori_sms) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0, 0)`,
+                password, ruolo, notif_recinti_email, notif_recinti_sms, 
+                notif_distributori_email, notif_distributori_sms) VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, 0, 0)`,
             [email, username, nome, cognome, telefono || null, hashedPassword, ruolo]);
         res.status(201).json({ message: "Utente creato con successo." });
 
