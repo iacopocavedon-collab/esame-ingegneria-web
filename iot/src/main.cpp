@@ -3,7 +3,7 @@
 #include <HTTPClient.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
-#include <HX711.h>
+#include <DHT.h>
 #include <ArduinoJson.h>
 
 // --- RETE E BACKEND UNISAFARI ---
@@ -19,15 +19,14 @@ const char* IOT_API_KEY = "unisafari-iot-key";
 #define PIN_TEMP 4
 #define PIN_TRIG 5
 #define PIN_ECHO 18
-#define PIN_HX_DT 19
-#define PIN_HX_SCK 21
+#define PIN_DHT 19
+#define DHTTYPE DHT22
 #define PIN_LED_ALARM 2
 
 OneWire oneWire(PIN_TEMP);
 DallasTemperature sensors(&oneWire);
-HX711 scale;
+DHT dht(PIN_DHT, DHTTYPE);
 
-const float CALIBRATION_FACTOR = 0.42;
 bool anyAlarmActive = false;
 
 float leggiDistanzaCm() {
@@ -87,9 +86,7 @@ void setup() {
   pinMode(PIN_LED_ALARM, OUTPUT);
 
   sensors.begin();
-  scale.begin(PIN_HX_DT, PIN_HX_SCK);
-  scale.set_scale(CALIBRATION_FACTOR);
-  scale.tare();
+  dht.begin();
 
   Serial.print("Connessione a WiFi");
   WiFi.begin(WIFI_SSID, WIFI_PASS);
@@ -111,19 +108,17 @@ void loop() {
   }
 
   // 2. Livello Silo (US-01, %, soglia DB: min 20%)
-  // Mappiamo 100cm (vuoto) -> 0% e 5cm (pieno) -> 100%
+  // Copre tutta la corsa dello slider HC-SR04 di Wokwi: 400cm (vuoto) -> 0%, 2cm (pieno) -> 100%
   float distanza = leggiDistanzaCm();
   if (distanza >= 0) {
-    float livelloPerc = constrain(map((long)distanza, 100, 5, 0, 100), 0, 100);
+    float livelloPerc = constrain(map((long)distanza, 400, 2, 0, 100), 0, 100);
     inviaLettura("US-01", livelloPerc);
   }
 
-  // 3. Peso Tramoggia (LC-101, kg, soglia DB: max 200kg)
-  if (scale.is_ready()) {
-    float pesoGrammi = scale.get_units(5);
-    if (pesoGrammi < 0) pesoGrammi = 0.0;
-    float pesoKg = pesoGrammi / 1000.0;
-    inviaLettura("LC-101", pesoKg);
+  // 3. Umidità Silo (LC-101 o sigla aggiornata su DB, %, es. soglia max 70%)
+  float umidita = dht.readHumidity();
+  if (!isnan(umidita)) {
+    inviaLettura("LC-101", umidita);
   }
 
   // Accende il LED rosso se almeno un sensore è andato in allarme sul DB
